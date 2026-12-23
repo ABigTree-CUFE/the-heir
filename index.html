@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132e40">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:;">
+<title>继承者 · 旧制度与大革命</title>
+<meta name="description" content="交出巴黎，改革还在吗？在六座城市之间分配有限的行动点，派驻总督，或建立地方议会。改编自托克维尔《旧制度与大革命》的单人策略游戏。">
+<style>
+*{box-sizing:border-box} :root{--ink:#19374a;--blue:#245879;--gold:#e9ba68;--paper:#fff2d3;--red:#aa4233;--line:#a78a5b;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun","FangSong",serif;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color-scheme:light}
+html,body{margin:0;background:#122c3b;font-family:var(--sans);color:var(--paper);overscroll-behavior-y:none}body{overflow-x:hidden}
+button{border:0;outline:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .18s, box-shadow .18s, transform .18s, filter .18s}button svg{display:block;pointer-events:none;flex-shrink:0}
+button:focus-visible{outline:3px solid #f7c75d;outline-offset:3px;z-index:15!important}button:disabled{cursor:default}button:not(:disabled):active{transform:translateY(2px);filter:brightness(.95)}button:not(:disabled):hover{filter:brightness(1.08)}h1,h2,h3,p{margin:0}
+#game{width:100%;height:100vh;height:100dvh;min-height:640px;display:grid;grid-template-rows:clamp(65px,8.6vh,86px) 1fr;max-width:2400px;margin:auto;isolation:isolate}
+header{grid-row:1;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(112deg,#183b51,#112c3c 65%,#1c3e50);box-shadow:inset 0 -1px #85673d,inset 0 -3px #e3b872,0 3px 14px #17150f44;padding:0 clamp(18px,2.35vw,50px) 3px}
+.brand,nav,#track,.step,.stat,.goal,.cost,.choice,.tip,.btn,.status,.citytitle,.pill{display:flex;align-items:center}
+.brand{gap:.72rem;white-space:nowrap}.brand b{font:900 clamp(25px,2.5vw,43px)/1 var(--serif);letter-spacing:.15em;text-shadow:0 2px #0004}.subname{color:#ead6b1;font-size:clamp(14px,1.05vw,18px);padding-left:14px;border-left:1px solid #c4ab73aa;letter-spacing:.09em}
+#arms svg{height:clamp(40px,6.5vh,62px);width:auto;display:block}
+#track{gap:.7rem;justify-content:center}#track b{font-weight:500;color:var(--gold);letter-spacing:.08em;font-size:15px;margin-right:.7rem}.step{gap:.5em;font-weight:500;color:#c1c5bb;font-size:15px}.step:before{content:"";width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}.step.now{color:#fff0ca;font-weight:700}.now:before{background:#ffd47f;color:#ffd47f;box-shadow:0 0 0 3px #f5c66840}
+#track i{height:1px;width:clamp(16px,2.3vw,46px);background:#c89e5b85}
+nav{gap:clamp(4px,.6vw,14px)}nav button{min-width:38px;min-height:38px;color:#f8e7c7;display:flex;gap:7px;align-items:center;justify-content:center;border-radius:6px;font-size:14px;padding:4px 6px}
+nav button:disabled{opacity:.35}nav button:hover:not(:disabled){color:#ffcc71;background:#ffdfac12}nav svg{width:23px;height:23px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,30vw,520px);min-height:0}
+#board{position:relative;overflow:hidden;isolation:isolate;background:#86b4b3;container-type:size}
+#plate{position:absolute;width:min(100%,141cqh);height:min(100%,84cqw);left:50%;top:50%;transform:translate(-50%,-50%);container-type:inline-size}
+#world{position:absolute;width:100%;height:100%;overflow:visible;inset:0}
+#board:after,aside:after,dialog:after,.texture{content:"";position:absolute;inset:0;pointer-events:none;z-index:4}
+#board:after{box-shadow:inset 0 0 35px #3823134a,inset 0 0 6px #271a0c80;background:var(--grain);mix-blend-mode:multiply;opacity:.41}
+.trim{pointer-events:none;position:absolute;inset:9px;z-index:6;border:1px solid #57431a88;outline:3px double #fff5d957;outline-offset:2px}
+#pieces{position:absolute;inset:0}
+.city{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;width:18%;height:22%;isolation:isolate;will-change:filter;line-height:1;user-select:none;z-index:2}
+.city:focus-visible{outline:2px dashed var(--ink);outline-offset:-5px;border-radius:22%}.city:hover,.city:focus-visible,.city.selected{z-index:3}
+.city .diorama{overflow:visible;width:78%;transition:transform .2s;filter:drop-shadow(0 2px 0 #fff3d0) drop-shadow(0 3px 1px #351d1429);z-index:1}
+.city:not(.paris):hover .diorama{transform:translateY(-4px) scale(1.045)}
+.city .plaque{position:relative;border:1.6px solid #ffe7ab;outline:1.5px solid #40281d;border-radius:4px;color:#fff7e1;background:var(--flag);font-size:clamp(14px,1.86cqw,24px);font-weight:600;padding:.4em .65em;white-space:nowrap;display:flex;gap:.42em;align-items:center;justify-content:center;min-width:64%;box-shadow:0 4px 3px #4e301f38;z-index:3;letter-spacing:.03em;margin-top:-.15em}
+.plaque>svg{width:1.15em;height:1.15em;color:#ffdf91;display:block}
+.city{--flag:#a1392c}.city.bleu{--flag:#1a5078}.city.free{--flag:#20604e}.city.paris{z-index:3;height:24%;width:22%}.paris .plaque{font-size:clamp(15px,2.2cqw,30px);min-width:69%;outline:2px solid #4a341c}
+.city.selected .plaque{outline:2px solid #633d14;border-color:#ffedb3;box-shadow:0 0 0 5px #f6bd48,0 6px 7px #402f1b6b}
+.city .glow{opacity:0;position:absolute;top:5%;left:0;right:0;bottom:-3%;border-radius:50%;z-index:-1;background:radial-gradient(ellipse at center,#fff4a9 33%,#ffdb68a3 57%,transparent 72%)}
+.city.selected .glow{opacity:1;transform:scale(1.28)}
+.city.selected:after{content:"";position:absolute;z-index:5;border-style:solid;border-width:.95em .66em 0;border-color:#efb637 transparent transparent;top:-10%;left:50%;filter:drop-shadow(1px 0 #73451f) drop-shadow(-1px 0 #73451f) drop-shadow(0 2px #73451f);animation:hint 1.5s ease-in-out infinite}
+.city .mark{font-size:clamp(14px,1.92cqw,25px);position:absolute;right:0%;top:33%;z-index:4;min-width:1.78em;height:1.78em;display:flex;align-items:center;justify-content:center;gap:1px;background:linear-gradient(#ffe094,#e4ac4c);color:#352816;border-radius:50%;border:2px solid #835321;font-weight:800;box-shadow:inset 0 0 0 1.5px #ffe7ae,0 2px 2px #471e1673}
+.mark.guarded{background:#a1392c;border-color:#7b2317;color:#fff2cf}.guarded:before{content:"";position:absolute;left:-.12em;top:-.35em;width:.48em;height:.48em;transform:rotate(45deg);border:1px solid #fff2bf;background:#922b24}
+.city.changed .diorama{animation:jump .6s both}.city.changed .plaque{animation:pulse .6s}.cord{stroke-dasharray:7 5;animation:cable 12s linear infinite}.flagcloth{transform-box:fill-box;transform-origin:left;animation:ripple 3.4s infinite ease-in-out}
+#key{position:absolute;left:2.3%;bottom:9%;display:flex;flex-direction:column;gap:.44em;color:#153d43;z-index:5;font-size:clamp(13px,1.53cqw,19px);font-weight:600;pointer-events:none}
+#key>div{display:flex;gap:.5em;align-items:center}#key svg,#key i{width:1.58em;height:1.58em;color:#ffe7af;border:1px solid #fff4cc;border-radius:3px;padding:2px;box-shadow:0 1px 2px #182f3980}
+#key i{border-radius:50%;background:#e9b858;color:#33270c;border:1px solid #81531e;font-style:normal;display:grid;place-content:center}
+#news{position:absolute;bottom:2.45%;left:50%;transform:translateX(-50%);min-height:40px;width:max-content;max-width:91%;z-index:6;background:linear-gradient(105deg,#ffecc4,#fff4d7 52%,#fae1ad);color:#243d43;box-shadow:0 3px 7px #40250d32,inset 0 0 0 3px #fff0ca,inset 0 0 0 4px #ad855a;border:1.5px solid #674624;padding:.7em 1.6em;font-size:clamp(15px,1.83cqw,21px);text-align:center;border-radius:3px;line-height:1.55}
+#news b{color:#9e3325}.tip{gap:10px;justify-content:center;animation:appear .28s}.tip svg{height:1.4em;width:1.4em;color:#8b3e21}
+aside{position:relative;color:#fff4d5;box-shadow:-6px 0 16px #15222a49;background:radial-gradient(ellipse at 60% 30%,#234b60,#173346 71%,#122d40);border-left:3px double #e6bc74;isolation:isolate;z-index:4;container-type:size}
+aside:after{box-shadow:inset 0 0 38px #00131c3d;z-index:-1}.texture{background:var(--grain);opacity:.21;mix-blend-mode:luminosity;z-index:-1}
+#desk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(8px,1.7cqh,20px);height:100%;padding:clamp(13px,3.7cqh,42px) 7.7cqw clamp(16px,3.6cqh,42px);max-height:1050px;margin:auto;top:50%;transform:translateY(-50%)}
+.goal{flex-direction:column;text-align:center}
+.eyebrow{font-size:clamp(14px,3.9cqw,19px);color:#f4c879;font-weight:600;display:flex;align-items:center;justify-content:center;gap:.9em;letter-spacing:.12em;white-space:nowrap}
+.eyebrow:before,.eyebrow:after{content:"";height:1px;width:2.5em;background:linear-gradient(to right,transparent,currentColor)}.eyebrow:after{transform:rotate(180deg)}
+h1{font:900 clamp(27px,min(8.7cqw,5.7cqh),48px)/1.32 var(--serif);letter-spacing:.055em;margin:.28em 0 .2em}
+.goal p{font-size:clamp(15px,4.33cqw,21px);line-height:1.6;color:#f6e6c9}.goal p strong{color:#ffcd68}
+.statrow{border-block:1px solid #e1b46571;display:flex;padding:clamp(8px,1.85cqh,18px) 0;gap:0}
+.stat{width:50%;flex-direction:column;gap:.43rem;justify-content:center}
+.stat+.stat{border-left:1px solid #d0ac695a}
+.stat label{font-size:clamp(15px,4.2cqw,21px);display:flex;align-items:baseline;gap:.6em;color:#ffeaca}.stat b{font:700 clamp(22px,7.8cqw,37px)/1 Georgia;color:#ffce72}.stat small{font-size:.67em;color:#d3c8af;font-weight:400}
+.pips{height:clamp(12px,2.3cqh,22px);display:flex;gap:.3em;align-items:center}
+.pips i{background:#0c2634;box-shadow:inset 0 0 0 1px #b7965e;width:clamp(9px,2.8cqw,15px);height:clamp(9px,2.8cqw,15px);border-radius:50%}
+.pips i.lit{background:radial-gradient(ellipse at 35% 25%,#ffe2a2,#e4a63e 75%);box-shadow:0 0 0 1px #e2a840,inset 0 0 0 1px #ffe29f}.pips svg{height:100%;width:auto}
+.citytitle{justify-content:space-between;gap:4px;min-height:30px}.citytitle h2{font-size:clamp(21px,6.1cqw,30px);display:flex;align-items:center;gap:.3em;font-family:var(--serif);white-space:nowrap}.citytitle svg{width:1.1em;color:var(--gold)}.status{gap:6px;font-size:clamp(14px,4cqw,18px);white-space:nowrap;color:#ffdbac}.status:before{content:"";display:block;width:.7em;height:.7em;background:#cf5343;box-shadow:0 0 0 1px #ffc698;transform:rotate(45deg);margin-right:.25em}.status.ok:before{background:#81cbb0}.status.blue:before{background:#5088bf}
+.orders{display:flex;flex-direction:column;gap:clamp(8px,1.85cqh,22px);position:relative}
+.choice{position:relative;width:100%;min-height:clamp(77px,14.1cqh,154px);text-align:left;gap:3.6cqw;background:linear-gradient(120deg,#f5dfa9,#fff1cc 45%,#f1d6a2);color:#16394d;border:1.5px solid #ae8242;box-shadow:0 3px 0 #806238,0 6px 9px #00162545,inset 0 0 0 3px #ffeec9,inset 0 0 0 4px #b5925d;padding:2.2cqh 3.5cqw;border-radius:5px}
+.choice:after{content:"";background:var(--grain);opacity:.46;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+.choice:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 3px 0 #b58338,0 7px 14px #04141e4d,inset 0 0 0 3px #ffeec9,inset 0 0 0 5px #bf792e}
+.choice:disabled{filter:grayscale(.75);opacity:.59}.choice .pic{width:18%;max-width:75px}.word{flex:1;position:relative}.word strong{font:bold clamp(19px,5.8cqw,31px)/1.2 var(--serif);display:block;margin:.04em 0 .37em;letter-spacing:.03em}
+.word em{font:500 clamp(14px,4.05cqw,20px)/1.45 var(--sans);color:#344750;display:block;white-space:normal}
+.cost{gap:.2em;position:absolute;right:0;top:-.1em;color:#77430b;font-size:clamp(17px,5cqw,26px);font-family:Georgia;font-weight:bold}
+.cost svg{width:1em;height:1em}
+.footer{display:flex;flex-direction:column;gap:clamp(9px,1.8cqh,18px)}
+.advice{font-size:clamp(14px,4cqw,20px);color:#f1dfbf;text-align:center;line-height:1.6;min-height:1.6em}.advice strong{color:#ffcd72;font-weight:600}
+.btn{position:relative;justify-content:center;gap:.6em;min-height:clamp(45px,8.1cqh,73px);padding:.64em .9em;font-size:clamp(17px,5cqw,24px);font-weight:700;letter-spacing:.04em;background:linear-gradient(#f4ce80,#e4af53);color:#192c36;border:1px solid #794b1b;border-radius:4px;box-shadow:inset 0 0 0 2px #ffdc97,inset 0 0 0 3px #b8864d,0 3px #9c651e}
+.btn svg{width:1.25em;height:1.25em}.btn:disabled{background:#183445;color:#bdc5be;box-shadow:none;border:1px solid #829390}.btn.warn{background:linear-gradient(#ba4d36,#982d29);color:#fff4d1;box-shadow:inset 0 0 0 2px #aa483a,inset 0 0 0 3px #ce8062,0 3px #611914;border-color:#cd8f65}
+.btn:not(:disabled):hover{transform:translateY(-2px)}.btn.ghost{box-shadow:none;color:var(--ink);background:transparent;border-color:#966938}.btn.faint{color:#ffe9c1;background:#163140;border:1px solid #c5a870;box-shadow:none}
+@keyframes jump{0%{transform:scale(.93)}45%{transform:translateY(-9px) scale(1.1)}100%{transform:none}}
+@keyframes cable{to{stroke-dashoffset:-72}}
+@keyframes pulse{50%{filter:brightness(1.5);transform:scale(1.06)}}
+@keyframes ripple{50%{transform:skewY(-5deg) scaleX(.92)}}
+@keyframes hint{0%,100%{transform:translate(-50%,2px)}50%{transform:translate(-50%,-4px)}}
+@keyframes appear{from{opacity:.28;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+
+#plate{width:min(100%,130cqh);height:auto;aspect-ratio:83/64}
+.special{min-height:min(30cqh,282px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.65cqh;font-size:clamp(14px,4.1cqw,19px);text-align:center;padding:1em .5em;background:#ffedc6;color:var(--ink);border:4px double #986938;border-radius:4px}
+.special svg.pic{height:9cqh}.special strong{font:bold clamp(18px,5cqw,26px)/1.25 var(--serif)}.special .btn{font-size:1em;min-height:32px}
+dialog{margin:auto;position:fixed;border:2px solid #c99952;box-shadow:0 2px 0 5px #453321,0 24px 90px #0009,inset 0 0 0 5px #ffeabd,inset 0 0 0 6px #c49654;border-radius:6px;width:min(490px,92vw);max-height:92dvh;overflow:auto;padding:30px 34px 31px;background:radial-gradient(ellipse at center,#fff3d4,#f4dca8);color:var(--ink);isolation:isolate}
+dialog[open]{animation:appear .28s ease both}
+dialog:after{background:var(--grain);opacity:.42;mix-blend-mode:multiply;z-index:-1}
+dialog::backdrop{background:#0f2536ac;backdrop-filter:blur(3px)}
+dialog .x{position:absolute;top:16px;right:16px;border-radius:50%;width:30px;height:30px;padding:4px}.x svg{width:22px}
+dialog .eyebrow{color:#925324;font-size:15px}
+dialog h2{font:900 clamp(25px,4vw,32px)/1.35 var(--serif);text-align:center;margin:.36em 0 .55em}
+.copy>p,.teach p{font-size:16px;line-height:1.65;margin:.55em 0}.copy b{color:#913d25}.copy .caption{font-size:14px;color:#6b5639}.copy .big{text-align:center;font-size:17px}
+.commands{display:flex;gap:10px;margin-top:1.3em}.commands button{flex:auto;min-height:44px;font-size:16px;padding:.7em .5em}
+.commands button:first-child:not(.warn){color:#ffedcd;background:#1c4057;box-shadow:inset 0 0 0 2px #244456,inset 0 0 0 3px #cfa966,0 3px #162c3b}
+.art{margin:.5em -27px 1em;overflow:hidden}.art>svg{display:block;width:100%;height:auto;max-height:25vh}
+.teach{display:flex;gap:1em;align-items:center;padding:.58em 0;border-top:1px solid #c19c61}.teach svg{width:54px;flex-shrink:0}.teach p{margin:.22em 0 0;font-size:15px}
+.compare,.rows>div{display:flex;gap:1em;align-items:center;justify-content:space-evenly;border-block:1px solid #a98044;padding:.8em 0;margin:1em 0}
+.rows>div{font-size:15px;margin:0;border-bottom:0}.rows>div:last-child{border-bottom:1px solid #a98044}.compare{text-align:center;font-size:15px}
+.compare strong{display:block;font:bold 21px/1.75 var(--serif)}.compare svg{width:36px;color:#966528}.compare div:last-child strong{color:#963727}
+.finalcity{display:flex;justify-content:center;align-items:end}.finalcity svg{width:26%}.finalcity svg:nth-child(2){width:34%}
+blockquote{margin:.8em auto;font:bold 17px/1.65 var(--serif);text-align:center;color:#963e22}
+@media(min-width:1800px){main{grid-template-columns:minmax(0,1fr) min(32vw,625px)}}
+@media(max-width:1140px){.subname{display:none}main{grid-template-columns:minmax(0,1fr) clamp(324px,34vw,367px)}#news{font-size:14px}.choice{padding:1.65cqh 3.2cqw}}
+@media(max-width:920px){.step{font-size:14px}nav button span{display:none}.brand{gap:4px}#track{gap:9px}#track b{font-size:14px;margin-right:0}#track i{width:13px}#key{bottom:13%;font-size:12px}#news{padding:.7em .93em}.city .plaque{font-size:13px}.city.paris .plaque{font-size:14px}#desk{padding-inline:5.5cqw}}
+@media(max-width:790px), (max-aspect-ratio: 11/10){
+ #game{height:auto;min-height:100dvh;grid-template-rows:56px auto}
+ header{padding:0 12px 3px}.brand b{font-size:22px}.brand svg,#arms svg{height:35px}nav button{min-width:32px;padding:4px}nav svg{width:20px;height:20px}#track .step,#track i{display:none}#track b{font-size:13px}
+ main{display:flex;flex-direction:column}#board{height:min(82vw,55vh);min-height:290px;flex:none;overflow:hidden}
+ #plate{width:min(100%,130cqh);top:47%}.trim{inset:4px}#key{display:none}
+ #news{font-size:clamp(12px,2.7vw,16px);bottom:2%;padding:.42em .83em;max-width:98%;min-height:unset;line-height:1.45}.tip{gap:4px}.tip svg{width:1em;height:1em}
+ .city .mark{font-size:clamp(12px,2.6vw,16px);min-width:1.57em;height:1.57em;top:24%;right:-6%}.city .plaque,.city.paris .plaque{border-width:1px;font-size:clamp(12px,2.9vw,16px);padding:.32em .48em;gap:.22em}.city.selected:after{top:-18%;border-width:.65em .48em 0}
+ .city.selected .plaque{box-shadow:0 0 0 3px #f7c548}
+ aside{container-type:inline-size;flex:auto;border-left:0;border-top:3px double #d9ae61}
+ #desk{display:grid;grid-template-columns:1.2fr 1fr;height:auto;top:0;transform:none;gap:13px 6px;position:relative;padding:17px clamp(13px,4vw,28px) 22px;max-width:705px}
+ .goal{text-align:left;align-items:flex-start;justify-content:center}.eyebrow{font-size:12px}.goal .eyebrow:before,.goal .eyebrow:after{display:none}h1{font-size:clamp(19px,5.5vw,29px);margin:.13em 0;letter-spacing:0}.goal p{font-size:clamp(12px,3.2vw,16px)}
+ .statrow{border:none;justify-content:flex-end;align-items:center;gap:5px;padding:0}.stat{gap:3px}.stat label{font-size:13px;align-items:center;flex-direction:column;gap:.25em}.stat b{font-size:24px}.stat small{font-size:15px}
+ .pips{gap:2px;height:12px}.pips i{width:6px;height:6px}.pips svg{width:10px;height:10px}
+ .orders,.footer{grid-column:1/-1}.orders{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #dec08a73;padding-top:10px}
+ .footer{gap:8px}.citytitle,.special{grid-column:1/-1}.citytitle h2{font-size:20px}.citytitle{min-height:22px}.status{font-size:14px}
+ .choice{min-height:94px;padding:12px 10px;display:flex;gap:5px;align-items:center}.choice .pic{width:20%}.word strong{font-size:clamp(16px,3.9vw,20px);letter-spacing:0}.word em,.advice{font-size:clamp(13px,3.2vw,16px)}.cost{font-size:16px}.btn{font-size:16px;min-height:43px}
+ .special{min-height:100px;gap:5px;padding:9px}.special p{font-size:14px}.special svg.pic{display:none}
+ dialog{padding:26px 21px}.art{margin-inline:-14px}.commands{gap:6px}.commands button{font-size:14px}
+}
+@media(max-width:460px){.choice .pic{display:none}.choice{min-height:86px;padding:12px 14px}.city .diorama{width:86%}.city .plaque>svg{display:none}nav{gap:1px}#news{font-size:12px}.commands button{font-size:14px}.brand b{font-size:20px}.step{font-size:12px}}
+@media(max-width:366px){#arms{display:none}header{padding:0 7px}.pips svg{width:8px}.word strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fork .btn{padding:.6em .3em;gap:.4em;font-size:clamp(16px,4.3cqw,21px)}.king svg{width:68px;margin:0 auto;display:block;color:#9f462b}
+@container (height < 640px){#desk{gap:8px;padding-block:18px}.orders{gap:9px}.choice{min-height:74px;padding-block:10px}.footer{gap:8px}.statrow{padding-block:10px}}
+@media(max-width:790px),(max-aspect-ratio:11/10){.fork .btn{font-size:16px}#news{max-width:95%;width:max-content}}
+
+.word strong{width:max-content}.burst{position:absolute;z-index:13;top:21%;white-space:nowrap;font-size:clamp(13px,1.8cqw,22px);font-weight:700;border:1px solid #fff4bd;outline:1px solid #503114;color:#fff6d6;line-height:1.1;border-radius:3px;padding:.38em .7em;box-shadow:0 4px 7px #251c1338;pointer-events:none;animation:burst 1.4s var(--t) ease-out both}.courier{pointer-events:none}
+@keyframes burst{0%{opacity:0;transform:translateY(.55em) scale(.88)}16%{opacity:1;transform:translateY(0)}73%{opacity:1;transform:translateY(-.8em)}100%{opacity:0;transform:translateY(-1.3em)}}
+#key.out div:nth-child(2) svg{background:#a1392c!important}
+@media(max-width:460px){.word em{font-size:13px;text-wrap:pretty}.word strong{font-size:17px}.cost{top:0}#desk{gap:12px 4px}#news{padding:.45em .63em;font-size:12px}.status{font-size:14px}.burst{top:5%}}
+@media(max-width:375px){.choice{padding-inline:10px}.cost{font-size:14px}.word strong{font-size:15px}.goal p{font-size:12px}}
+@media(min-width:791px) and (min-aspect-ratio:2/1){#desk{padding-block:2.4cqh}.orders,.footer{gap:1.25cqh}.choice{padding-block:1.5cqh}.btn{min-height:45px;font-size:18px}.goal h1{margin:.16em 0}}
+
+
+dialog[data-kind="welcome"],dialog[data-kind="help"]{width:min(600px,94vw);padding:26px 34px;max-height:96dvh;overscroll-behavior:contain}
+dialog:is([data-kind=welcome],[data-kind=help]) h2{margin:.3em 0 .27em;font-size:clamp(22px,4vw,32px)}
+.pledge,.instruction,.chooseTitle{text-align:center;line-height:1.6}
+.pledge{font-size:16px}.instruction{display:flex;align-items:center;justify-content:center;margin:13px 0 11px;color:#294456;font-size:16px;border-top:1px solid #c4a16d;padding-top:11px}
+.instruction svg{height:20px;margin-right:7px}.instruction b{margin:0 .28em}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.approach{--banner:#214f72;--glow:#ccd8ca;position:relative;text-align:center;overflow:hidden;border:1.2px solid #99805c;border-radius:5px;padding-bottom:10px;background:#fff3d6;box-shadow:0 2px 2px #61330c1c}
+.approach.legislature{--banner:#21624f;--glow:#d1deb8}
+.street{height:clamp(66px,12.5vh,104px);width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 94%,#ffffdf 0%,var(--glow) 98%);position:relative;padding-top:3px}
+.street:before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.5;mix-blend-mode:multiply}
+.street>svg{position:absolute;bottom:-3px;max-width:92%;height:100%}
+.labelbar{display:flex;justify-content:center;align-items:center;gap:.5em;line-height:1.95;background:var(--banner);color:#fff0c6;position:relative}
+.labelbar svg{width:1.13em;color:#ffd881}.labelbar b{font:900 19px/1.9 var(--serif);color:#fff7dc;letter-spacing:.09em}
+.fee{margin-top:.42em;font-size:15px;display:flex;align-items:center;gap:6px;justify-content:center;color:#513a1d}
+.fee svg{height:1.12em}.outcome{font-weight:700;font-size:16px;line-height:1.6;color:#9c3929}.legislature .outcome{color:#20593f}
+.cycleRules{padding:12px 0 13px;display:grid;gap:6px;line-height:1.55;font-size:16px}
+.cycleRules>div{display:flex;gap:.65em;align-items:flex-start}.cycleRules svg{color:#9d5031;flex-shrink:0;width:1.3em;margin-top:1px}
+.chooseTitle{color:#654320;display:flex;align-items:center;gap:1em;font-size:15px;letter-spacing:.12em}
+.chooseTitle:before,.chooseTitle:after{content:"";display:block;flex:1;border-top:1px solid #b8975f}
+dialog[data-kind=welcome] .commands{margin-top:10px}
+.commands button.difficulty{background:linear-gradient(#284d62,#18374b);color:var(--paper);display:flex;gap:.52em;align-items:center;justify-content:center;padding:.82em .3em;border-radius:4px;border:1px solid #243d44;box-shadow:inset 0 0 0 2px #18374b,inset 0 0 0 3px #d8af6c,0 3px #112a37;font-size:18px;font-weight:600;letter-spacing:.06em}
+.difficulty:hover{transform:translateY(-2px)}.difficulty:focus-visible{outline-color:#a35d27}
+.diamonds{display:flex;gap:4px}.diamonds i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #e9bd7a}.diamonds .full{background:#ffcc75}
+.detail{border-top:1px solid #b08c5d;color:#644021;line-height:1.55}
+.detail summary{padding:.5em 0 .13em;cursor:pointer;font-size:16px}
+.detailtext{font-size:15px;color:var(--ink)}.detailtext p{margin:6px 0}
+.lastTown{display:flex;justify-content:center;background:linear-gradient(transparent,#d5b17350);border-bottom:1px solid #c79459}.lastTown svg{height:min(132px,18vh)}
+dialog[data-kind=reset] .caption{text-align:center}
+@media(max-height:700px){dialog[data-kind="welcome"],dialog[data-kind="help"]{padding-block:19px}.instruction{margin:8px 0;padding-top:7px}.street{height:66px}.cycleRules{padding-block:8px;gap:4px}dialog[data-kind=welcome] .commands{margin-top:7px}}
+@media(max-width:620px){
+ dialog[data-kind="welcome"],dialog[data-kind="help"]{padding:23px 19px}
+ .pledge,.instruction{font-size:14px;text-wrap:balance}.routes{gap:8px}.outcome{font-size:14px}
+ .labelbar b{font-size:16px}.fee{font-size:14px}.labelbar{gap:.25em}
+ .cycleRules{font-size:14px;gap:6px}.cycleRules>div{gap:.4em}
+ .chooseTitle{font-size:14px}.commands button.difficulty{font-size:16px;gap:7px}.commands{gap:8px}.diamonds{gap:3px}.diamonds i{width:6px;height:6px}
+ .street{height:78px}.instruction svg{width:17px;margin-right:4px}
+ .instruction b{margin:0 .13em}.instruction{display:block}.instruction svg{display:inline-block;vertical-align:-4px}
+}
+@media(max-width:375px){.outcome{font-size:13px}.street{height:63px}.cycleRules{font-size:14px}.diamonds{display:none}.commands button.difficulty{font-size:15px}.instruction{font-size:13px;margin-block:8px}.instruction svg{display:none}.labelbar b{letter-spacing:.02em} .approach{padding-bottom:6px}}
+@media(max-width:900px){#track b{font-size:13px;letter-spacing:0}.brand{gap:2px}}
+@media(max-width:380px){#track b{font-size:12px}.brand b{font-size:18px}.brand #arms{display:none}nav button{min-width:30px}}
+
+
+.phoneOnly{display:none}
+@media(max-width:510px){.phoneOnly{display:block}.pledge,.instruction{text-wrap:initial}.instruction{font-size:13px}.instruction svg{display:none}.cycleRules span{text-wrap:pretty}}
+@media(max-width:385px){dialog:is([data-kind=welcome],[data-kind=help]) h2{font-size:20px}.pledge,.instruction{font-size:13px}.instruction b{margin:0}.labelbar svg{width:.92em}}
+@media(max-width:335px){dialog[data-kind=welcome],dialog[data-kind=help]{padding:16px 14px}.instruction{font-size:12px}.cycleRules{font-size:13px}.pledge{font-size:13px}.cycleRules>div{gap:4px}.cycleRules svg{width:15px}.cycleRules{line-height:1.5}.labelbar b{font-size:15px}.fee{font-size:13px}.outcome{font-size:12px}}
+@media(min-width:791px) and (max-height:560px){dialog[data-kind="welcome"]{padding:16px 24px}.street{height:49px}.instruction{padding-top:5px;margin:5px 0}dialog[data-kind=welcome] h2{font-size:24px}.approach{padding-bottom:5px}.fee{margin-top:.15em}.cycleRules{font-size:15px}.commands .difficulty{padding-block:.65em}}
+
+
+.phrase{overflow-wrap:anywhere}.phrase>.emphasize{display:inline;font:inherit;font-weight:700;color:inherit}.goal .emphasize,.advice .emphasize{color:#ffcd72}.copy .emphasize{color:#913d25}.word strong{max-width:calc(100% - 2.2em);width:auto}.word{min-width:0}.labelbar b .phrase{line-height:1.4}.copy .labelbar .phrase,.copy .labelbar .emphasize{color:inherit}.stat label>.phrase{white-space:nowrap}.citytitle h2 .phrase{white-space:normal}.plaque .phrase{white-space:nowrap}.step .phrase{white-space:nowrap}.tip span{min-width:0}.tip svg{flex-shrink:0}.brand .subname{overflow:hidden;max-width:20vw;text-overflow:ellipsis}.brand>b{max-width:19vw;overflow:hidden;text-overflow:ellipsis}.emphasize{font-weight:bold}#track{white-space:nowrap}.commands button,.footer button{overflow-wrap:anywhere}.instruction .phrase{display:inline}
+#desk{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bd9d6c #153448}
+@media(max-width:790px),(max-aspect-ratio:11/10){#desk{overflow-y:visible}.brand>b{max-width:25vw}.choice .word strong{max-width:calc(100% - 1.94em)}}
+@media(max-width:440px){.citytitle h2 .phrase{max-width:39vw}.brand>b{max-width:21vw}}
+@media(max-width:340px){.choice .word strong{max-width:calc(100% - 1.7em)}}
+
+
+
+</style>
+</head>
+<body>
+<div id="game">
+<header>
+<div class="brand"><span id="arms"></span><b></b><span class="subname"></span></div>
+<div id="track"></div>
+<nav>
+<button id="undo" data-k="undo" aria-label="撤回上一步" title="撤回上一步 (Z)"></button>
+<button id="sound" data-k="sound" aria-label="音效"></button>
+<button id="help" data-k="help" aria-label="玩法" title="玩法 (?)"></button>
+<button id="reset" data-k="reset" aria-label="重新开局" title="重开或切换难度"></button>
+</nav>
+</header>
+<main>
+<section id="board" aria-label="法兰西六城">
+<div id="plate">
+<svg id="world" viewBox="0 0 830 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g id="base"></g><g id="roads"></g></svg>
+<div id="pieces"></div>
+</div>
+<div class="trim"></div>
+<div id="key"></div>
+<div id="news" role="status"></div>
+</section>
+<aside>
+<div class="texture"></div>
+<div id="desk"></div>
+</aside>
+</main>
+</div>
+<dialog id="pop" aria-labelledby="popTitle"></dialog>
+<script>
+'use strict';
+const words={"brand":"继承者","subtitle":"旧制度与大革命","level0":"入门","level1":"进阶","level2":"极难","actGov":"派驻总督","actCouncil":"建立议会","town0":"巴黎","town1":"鲁昂","town2":"雷恩","town3":"波尔多","town4":"里昂","town5":"马赛","town6":"斯特拉斯堡","ocean":"大西洋","med":"地中海","navUndo":"撤回","navHelp":"玩法","navRestart":"重开或切换难度","restoreOff":"恢复免税","restoreOn":"恢复同税","dGuide":"开局指南","dWelcome":"交出{首都}，改革还在吗？","dPledge":"你推翻了国王。","dTask":"现在，让贵族和平民**按同一税率纳税**。","dFirstStep":"开局 **8 点**。点一座城，选一种办法实行同税。","dGovCost":"只花 1 点","dGovResult":"交接后，贵族免税","dCouncilCost":"花费见地图","dCouncilResult":"交接后，继续同税","dFirstRule":"执政时，**5 城同税**即可交出{首都}，转入在野。","dSecondRule":"交接后，可设议会或再攻{首都}。**在野时 5 城同税即胜。**","dChoose":"选择难度，开始游戏","dHelpName":"{难度}局","dDetails":"更多规则","dDetailCost":"**地图上的数字**是设议会的费用。沿虚线相邻的城市，每多一个议会，本城就少花 1 点，最低 1 点。驻军另加 1 点。","dDetailPower":"**交出{首都}**后，保王派接管所有总督。交接前每有一城同税，你就有 1 点在野行动。{首都}不算在六城内。","dDetailRebel":"**再攻{首都}**花 3 点。夺权后，总督重新执行同税法，你获得 3 点执政行动。最多执政三届，每次换届都清空旧点数。达到五城胜利条件后，若点数够，仍可继续设议会。","dDetailNotes":"右上角可撤回、重开或切换难度。本局取材于法国革命史，地图与制度均有简化。","dResetTag":"当前 · {难度}局","dResetTitle":"选择难度重新开始","dResetWarn":"选择后将清空当前棋局。","dResetNote":"三档的规则相同，建立议会的费用不同。","dTermTag":"第{届次}届 · 任期届满","dTermTitle":"把钥匙交给保王派","dTermGov":"你任命的 **{数量} 位总督**，今后听命于保王派。","dTermNoGov":"没有总督可以替他们废除同税。","dBefore":"交接前","dAfter":"交接后","dCount":"{数量} 城同税","dTermAp":"每座同税城给 1 点。你将获得 **{点数} 点**在野行动。","dTermGuard":"保王派会在**{城市}**驻军，当地议会费用加 1 点。","dTermLeft":"本届剩余的 {点数} 点行动不会带到下一届。","dRebelTag":"{首都}起义","dRebelTitle":"再夺一次政权？","dRebelGov":"你曾任命的 **{数量} 位总督**又会听你的。","dRebelRules":"起义花费 3 点。执政后获得 **3 点新行动**，在野剩余点数作废。下次交接，总督还会换边。","dRebelTerm":"这会是你的第 {届次} 届任期，最多三届。","dRuleTag":"六城同税 · 特别提案","dRuleTitle":"取消下一次交接？","dRuleWords":"“既然总督只听{首都}，您何必交出{首都}？”","dRuleEffect":"接受终身执政，**六城继续同税**，本局立即结束。没人能再通过换届废止你的法令。","dLogTag":"交接记录","dLogTitle":"哪些城改了法令？","dLogRowTerm":"第 {届次} 届","dLogRowKept":"交接时留 {数量} 城","dLogGov":"跟着{首都}换边的总督城有**{城市列表}**。","dLogNoGov":"已经没有受{首都}指挥的总督。","dLogCouncil":"地方议会保住了 **{城市列表}** 的同税法。","dLogNoCouncil":"还没有城市设立议会。","dWinTag":"同税法延续","dFirstTitle":"共和国的遗产","dWinText":"你在{首都}失去了权力。**{数量} 座城**依然让贵族交税。","dFirstAsk":"如果每座城市都由你派官，今天会是什么局面？","dMainAsk":"我们能够摆脱塑造我们的世界吗？","dLaterTitle":"终于不用再起义了","dLaterAsk":"几次夺回{首都}之后，究竟是什么让你终于可以离开{首都}？","dSixTitle":"六城的自由","dLastTag":"最佳结局","dLastTitle":"最后一座城","dLastText":"五座城保住了同税法。**只有{城市}的贵族仍然免税。**","dLastPrice":"建立议会需要","dLastLeft":"你还剩下","dLastPoint":"{点数} 点","dLastReason":"无论怎么走，三届之内最多只能保住五座城。","dLastAsk":"为了最后一座城，你愿意取消任期限制吗？","dCrownTag":"另一种结局 · 终身执政","dCrownTitle":"国王的继承者","dCrownText":"六座城的贵族都在交税。\n**共和国最后一位执政者，是你。**","dCrownStory":"你夺回{首都}，又取消了交接。国王留给你的总督，终于只听一个人的命令。","dCrownAsk":"你推翻的那个人，留下了什么？","dLossTag":"改革受挫","dLossGovTitle":"未兑现的承诺","dLossGovText":"只有 **{数量} 座城**实行同税，改革未能通过本届考验。","dLossGovAsk":"如果暂时借用国王的权力，结果会怎样？","dLossOppTitle":"旧制度的继承者","dLossOppText":"你在位时有 {原数量} 城同税。行动耗尽时，只有 **{数量} 城**保住了它。","dLossOppAsk":"再来一次，你还会把征税权交给总督吗？","dContinue":"继续游戏","dClose":"返回地图","dAccept":"交出钥匙","dThink":"再想想","dTake":"夺回{首都}","dStay":"留在民间","dSeal":"接受终身执政","dKeep":"保留任期","dBack":"回到抉择","dReturn":"回到地图","dAgain":"再来一局","dChange":"换难度","dView":"看地图","pTitleGovt":"让贵族也交税","pGoalGovt":"让 **5 座城** 同税，就能交接。","pTitleOppo":"守住同税法","pGoalOppo":"在野时有 **5 城同税** 就赢。","pLeader":"国王已倒 · 你执政","pLeaderBack":"重返{首都} · 你执政","pLeaderOppo":"保王派执政 · 你在野","pGovDesc":"立即同税，随政府换边","pGovDone":"已派总督","pGovDoneDesc":"下一届，他听新政府的","pCouncilDesc":"永久同税，邻城省 1 点","pCouncilReplace":"改设议会","pCouncilDiscount":"永久同税，已减 {点数} 点","pCouncilGuard":"有驻军，费用已加 1 点","pRise":"再攻{首都}","pRiseDesc":"总督转向，重获 3 点行动","pRiseEmpty":"起义已用尽","pRiseEmptyDesc":"这是最后一届","pHandoffWait":"还差 {数量} 城交接","pHandoff":"交接政权","pRule":"终身执政","pJournal":"查看交接记录","pNext":"选择下一城","pShowCity":"查看{城市}","pUndo":"撤回一步","pLoss":"接受结局","pWin":"查看结局","pCapitalTitle":"谁掌握{首都}，谁指挥总督","pCapitalDesc":"首都不参加六城计数。","pLocalTitle":"同税已写入地方法令","pLocalDesc":"这座城的议会可以自己作决定。","pTerm":"第{届数}届","pTrackGovt":"执政","pTrackHandoff":"交接","pTrackOppo":"在野","pAp":"行动点","pTaxCount":"同税城市","pMapPlayer":"你","pMapParty":"王党","pMapExempt":"贵族免税","pMapGovernor":"总督同税","pMapReversed":"总督免税","pMapCouncil":"议会同税","pMapPrice":"议会花费","pMapFeeLabel":"议会费用 {点数} 点","pChipCapital":"你在执政","pChipParty":"保王派执政","pChipCouncil":"议会 · 同税","pChipGovt":"总督 · 同税","pChipOppo":"总督 · 免税","pIntro":"点选城市。金色数字是设议会的费用，虚线连接邻城。","pParisGovt":"{首都}是首都，不计入六城。总督跟随{首都}换边。","pParisOppo":"{首都}现在由保王派控制，所有总督都听命于他们。","pSelectCouncil":"{城市}的议会已立法。换届后，这里依然同税。","pSelectGuard":"保王派驻军{城市}，本届在这里设议会多花 1 点。","pSelectGovt":"总督听命于{首都}。改由议会决定，换届后仍然同税。","pSelectOppo":"这是你派的总督。他现在听命于保王派。","pSelectAdj":"沿虚线相邻的城市是{邻城}。","pSelectDiscount":"邻城已有议会，{城市}的议会费用已减 {点数} 点。","pSentGov":"{城市}的总督开始征税。换届后，他会听谁的？","pActCouncil":"{城市}议会通过同税。","pActReplace":"{城市}改由议会立法。","pActAdjacent":"{邻城}设议会更便宜了。","pActLasting":"换届也不会废止。","pReady":"承诺已兑现。可以交接了，也可以继续用完行动点。","pHandoffLoss":"{数量} 位总督恢复了贵族免税。","pHandoffNone":"没有总督可以撤销你的改革。","pHandoffGuard":"{城市}驻军，议会费用 +1。","pReclaimed":"{首都}易手。{数量} 位总督再次推行同税，你又有 3 点行动。","pShortGovt":"还差 {数量} 城，行动点不够了。撤回一步再试。","pShortOppo":"剩余行动点不足。你可以撤回，试试别的走法。","pOneLeft":"五城同税，已经获胜。还可以争取最后一座城！","pWon":"你已交出{首都}，仍有 {数量} 城实行同税。","pHintStart":"**每座同税城** 给你 1 点在野行动。","pHintTurn":"交接后，**{数量} 城** 会跟着{首都}换边。","pHintLastGov":"只够派总督了。也可撤回，换种走法。","pHintRises":"还可起义 **{数量}** 次，剩余点数不保留。","pHintLastTerm":"最后一次机会，争取地方议会支持。","pHintFailGovt":"剩余行动不足以兑现承诺。","pHintFailOppo":"行动点已不足，无法再扩大同税。","pHintOneLeft":"还可设议会，争取**第六城**。","pHintWon":"你交出了{首都}，留下了同税法。","pFlashCouncil":"议会通过","pFlashReduced":"议会 −1","pFlashGov":"总督到任"};
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const plain=t=>String(t??'').replace(/\*\*/g,'');
+function fillWord(val,vars,convert){
+ return String(val??'').replace(/\{([^{}\n]+)\}/g,(a,k)=>Object.hasOwn(vars,k)?convert(vars[k]):k==='首都'?convert(plain(words.town0)):a)
+}
+function P(k,vars={}){return fillWord(plain(words[k]),vars,String)}
+function rich(k,vars={}){
+ const insert=t=>fillWord(t,vars,esc);
+ return insert(esc(words[k]).replace(/\*\*([^*\n]+)\*\*/g,'<b class="emphasize">$1</b>').replace(/\n/g,'<br>'))
+}
+function T(k,vars={}){return '<span class="phrase"'+wordAttr(k,vars)+'>'+rich(k,vars)+'</span>'}
+function wordAttr(k,vars){return ''}
+const towns=Array.from({length:7},(_,i)=>P('town'+i)),modes=Array.from({length:3},(_,i)=>P('level'+i));
+function bootLabels(){
+ document.title=P('brand')+' · '+P('subtitle');
+ document.querySelector('.brand b').innerHTML=T('brand');document.querySelector('.subname').innerHTML=T('subtitle');
+ id('undo').innerHTML=icon('undo')+T('navUndo');id('help').innerHTML=icon('help')+T('navHelp');id('reset').innerHTML=icon('reset');
+ for(const [n,k] of [['undo','navUndo'],['help','navHelp'],['reset','navRestart']]){
+ const v=P(k); id(n).setAttribute('aria-label',v);id(n).title=v+(n==='undo'?' (Z)':n==='help'?' (?)':'');
+ }
+ audioBtn();grain()
+}
+
+function town(i) {
+  const ink='#203845',paper='#fff1ce',stone='#dfbe8e',shade='#ac9174',blue='#406175',red='#b8563c',gold='#cc943d',leaf='#728255',lilac='#91acac',sea='#76afb5',white='#fff9df';
+  const repeat=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join('');
+  const path=(d,c='none',w=1.45)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>';
+  const box=(x,y,w,h,c=paper,s=1.3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke-width="'+s+'"/>';
+  const circle=(x,y,r,c=gold,s=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke-width="'+s+'"/>';
+  const place=(x,y,art,k=1)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+art+'</g>';
+  const line=(d,c=ink,w=.8)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+  const gate=(x,y,w,h,c=ink)=>path('M'+x+' '+y+'v-'+(h-w*.5)+'a'+w*.5+' '+w*.5+' 0 0 1 '+w+' 0V'+y+'Z',c,.8);
+  const spire=(x,y,w,h,c=blue)=>place(x,y,path('M'+(-w)+' 0L0 -'+h+'L'+w+' 0Z',c)+path('M0 0V-'+h+'L'+w+' 0Z',ink,0)+line('M-2 -3L0 -'+(h*.8),lilac,1.25)+line('M0 -'+h+'v-4',ink,1.5)+circle(0,-h-3,1.25,gold,.65));
+  const tree=(x,y,k=1,c=leaf)=>place(x,y,line('M0 0v-13',ink,2)+path('M0 -4C-8 -3 -8 -12 -5 -14Q-2 -26 3 -19Q7 -16 6 -9Q7 -5 0 -4Z',c,1.35)+path('M0 -4q6 0 5 -10L0 -9l-2 -4Z',ink,0)+line('M-4 -12l2 -5',paper,1),k);
+  function house(x,y,w,h,c=red,timber=0) {
+    const r=Math.round(w*.28),corn=w-r,n=Math.max(2,Math.floor(corn/5)),gap=corn/n;
+    return place(x,y,box(0,-h,corn,h,paper)+box(corn,-h,r,h,stone)+
+      path('M'+corn+' -'+h+'l'+(r/2)+' -'+r+'l'+(r/2)+' '+r+'Z',stone)+
+      box(3,-h-r-3,3.2,5,stone,1)+path('M-1 -'+h+'l'+(r/2)+' -'+r+'h'+(corn+1.1)+'l-'+(r/2)+' '+r+'Z',c)+
+      line('M1 -'+(h-1.4)+'h'+(corn-1),shade,1.2)+
+      repeat(n,a=>line('M'+(gap*(a+.5))+' -'+(h+1.4)+'l'+(r*.28)+' -'+(r*.56),ink,.7))+
+      repeat(n,a=>box(gap*(a+.5)-.95,-h+3,1.9,3.3,ink,0)+(a===0?gate(gap*.5-1.5,0,3,5):h>12?box(gap*(a+.5)-1,-5,2,3.5,ink,0):''))+
+      box(corn+r*.5-1,-h+2,2,4,ink,0)+line('M'+(corn+1)+' -2l'+(r-2)+' -3',shade,1)+
+      (timber?line('M0 -'+(h-1)+'l'+(corn*.5)+' 7l'+(corn*.5)+' -7M0 -'+(h-8)+'h'+corn+'M'+(corn*.5)+' -'+h+'V0',ink,1.1):''));
+  }
+  const ground=path('M6 81Q8 76 21 74L40 70L111 73L132 79L129 82L114 85L115 87L88 87L74 90L33 87L35 85L15 85Z',stone,1.2)+
+    path('M17 81L112 77L120 82L91 86L42 86Z',shade,0)+
+    line('M10 82h23m-11 1.8h20m5 3h16m38 -3h20m-40 2h12',ink,1.15);
+  const water=path('M6 79L29 69H115L135 79L116 82L126 84L98 86L104 88L55 90L35 88L41 86L12 85L21 82Z',sea,0)+
+    line('M3 80h18m5 0h10m9 8h21m2 1h20m11 -3h14m-2 -4h18M13 85h18M25 84h15M114 79h22',ink,1.2)+
+    line('M16 82h15m8 4h19m4 -3h10m18 2h12m-29 2h12m17 -6h15',white,1.7);
+  const tower=(x,y,w,h,top=0)=>place(x,y,box(-w/2,-h,w,h)+box(w*.24,-h,w*.26,h,stone,.9)+
+    line('M'+(-w/2+2)+' -'+(h-2)+'V-2',shade,1.25)+gate(-w*.26,-h+13,2.8,10)+gate(.1,-h+13,2.5,10)+
+    box(-w/2-1,-h+15,w+2,2.3,stone,1)+box(-w/2-1,-h-2,w+2,2.8,paper,1.2)+
+    (top?spire(0,-h-2,w*.6,top):line('M'+(-w/2)+' -'+(h+2)+'v-4m3 4v-3m'+(w-6)+' 3v-3m3 3v-4',ink,1.6))+
+    gate(-w*.25,0,w*.4,12));
+  const rose=(x,y,r)=>circle(x,y,r,stone,1.2)+circle(x,y,r*.68,blue,.6)+line('M'+x+' '+(y-r*.7)+'v'+(r*1.4)+'M'+(x-r*.7)+' '+y+'h'+(r*1.4),paper,1)+circle(x,y,1.35,gold,.6);
+  const nave=(x,y,k=1)=>place(x,y,box(-18,-26,36,26)+path('M-18 -26L0 -46L18 -26Z',paper)+line('M-18 -29L0 -49L18 -29',ink,2.1)+line('M0 -48v-6m-2 2h4',ink,1.4)+rose(0,-27,6.3)+
+    repeat(3,a=>path('M'+(a*9-13)+' -1v-11l4 -5l4 5v11Z',stone,1)+gate(a*9-11,-1,4.5,10)),k);
+  function ship(x,y,k) {
+    return place(x,y,line('M-5 -5v-48M10 -5v-40M-20 -9l15 -41l15 7l12 37M-26 -6l20 -35',ink,1.2)+
+      path('M-6 -43Q-8 -27 -20 -19L-9 -18Z',white,1.05)+
+      path('M-2 -45Q-4 -24 -4 -15Q5 -13 10 -18Q3 -33 -2 -45Z',paper,1.3)+
+      path('M11 -39Q22 -32 21 -15L10 -12Q15 -21 11 -39Z',white,1.3)+
+      line('M-10 -40H1M5 -34h12M-3 -25l9 -2M12 -22L20 -24',shade,.9)+
+      path('M-4 -39L-13 -38Q-10 -31 -14 -26L-4 -25Q-2 -31 -4 -39Z',white,1.1)+
+      line('M-27 -12L-12 -6',ink,1.45)+path('M-21 -10Q0 -5 17 -11l5 -3l-4 10L11 0H-13Z',ink,1.2)+
+      line('M-17 -7Q-2 -3 18 -8',gold,1.7)+line('M-19 2h21m9 0h10M-7 4h22',white,1.55),k);
+  }
+  const scenes=[
+    ()=>ground+tree(15,80,1.2)+tree(128,80,.95)+
+      house(13,76,24,22,blue)+house(30,69,23,23,red)+house(82,72,30,22,blue)+
+      tower(103,69,13,39)+tower(122,69,13,39)+nave(112,69,.6)+
+      box(42,44,48,29)+box(51,34,30,17)+
+      repeat(5,n=>gate(53+n*5.2,46,3,9))+
+      box(48,32,36,3.4,stone)+path('M48 32Q47 17 66 10Q85 17 84 32Z',blue,1.85)+
+      path('M66 10Q76 16 77 31H84Q83 17 66 10',ink,.45)+
+      line('M66 11Q54 20 55 31M66 11Q60 19 61 31M66 11Q69 16 70 31M66 11Q77 18 78 31',gold,1.35)+
+      box(63,7,6,5,gold)+circle(66,6,2.7,gold)+line('M66 1V4M64 2h4',ink,1)+
+      box(36,49,60,25)+box(39,50,54,19,blue)+repeat(8,n=>box(39+n*7.25,51,3.7,19,paper,1))+
+      box(35,68,62,5,stone)+box(34,72,64,3.8,paper)+path('M32 51L66 39L100 51Z',stone,1.8)+
+      line('M41 49L66 41.5L91 49Z',paper,1.3)+circle(66,46,2.25,gold,1)+
+      house(19,81,29,16,red)+house(8,81,17,12,blue)+house(92,80,29,18,red)+house(115,82,18,14,blue)+
+      tree(47,83,.81)+tree(89,83,.99)+tree(30,84,.58)+line('M51 78h35m-39 3h41m-44 3h49',ink,1.35),
+    ()=>ground+tree(13,79)+tree(123,77,1.25)+house(18,73,29,20,red)+house(97,72,26,23,blue)+
+      box(58,33,30,36,stone)+spire(76,39,11,33)+spire(87,46,5,17)+spire(59,42,5,15)+
+      tower(46,77,17,47,17)+tower(94,77,18,52,12)+nave(70,77,1.02)+
+      house(15,81,26,19,blue,1)+house(104,81,24,17,red,1)+tree(10,81,.7)+tree(36,82,.87)+tree(128,81,.77)+
+      line('M47 79h52M57 82h24M41 84h13M85 83h12',ink,1.25),
+    ()=>ground+tree(12,78,1.25)+tree(123,76,1.17)+
+      house(17,69,29,29,blue,1)+house(36,67,28,26,red,1)+house(83,69,34,29,red,1)+
+      box(56,37,30,42)+box(80,38,6,39,stone)+box(53,55,36,3,stone)+
+      gate(63,77,12,17)+gate(58,75,2.9,12)+gate(77.5,75,2.9,12)+
+      box(54,35,34,3)+path('M51 35Q62 29 62 22H80Q80 29 91 35Z',blue)+
+      line('M66 23L62 34M75 23L78 34',lilac,1.35)+box(64,15,14,8,stone)+gate(68,22,5,6)+
+      path('M61 15Q63 9 71 6Q79 9 81 15Z',blue)+line('M71 6v-5',ink,1.35)+circle(71,4,1.65,gold)+
+      circle(69,46.5,8.1,gold,1.25)+circle(69,46.5,6.5,white)+line('M68.9 41v5.6l4 -2',ink,1.7)+
+      house(31,81,25,24,blue,1)+house(12,81,23,17,red,1)+house(86,79,25,19,red,1)+house(103,82,24,22,blue,1)+
+      tree(10,83,.7)+tree(129,82,.85)+tree(55,83,.73)+tree(85,82,.74)+line('M60 79h18m-12 3h17',ink,1.25),
+    ()=>water+tree(11,70,1.31)+house(13,68,24,23,red)+tower(42,65,13,31,15)+tower(57,65,12,32,16)+
+      house(58,65,27,21,blue)+house(7,70,31,16,blue)+house(40,70,29,16,red)+
+      box(9,68,72,6,stone)+line('M11 71h67m-59 5h20m5 1h10',ink,1.1)+
+      ship(105,79,1.32)+ship(54,82,.67),
+    ()=>water+path('M9 72C15 41 42 48 53 36Q88 15 111 50Q122 57 132 73Z',leaf)+
+      repeat(7,n=>line('M'+(24+n*3)+' 67l15 -19',ink,.9))+tree(46,55,.87)+tree(104,54,1.25)+tree(114,58,.85)+
+      house(47,47,27,16,red)+house(64,46,29,21,blue)+tower(63,42,9,20,10)+tower(88,42,10,23,11)+
+      roofHill()+house(27,69,34,20,blue)+house(9,72,25,15,red)+house(96,72,31,18,red)+
+      path('M5 67Q77 59 135 67V79H126C126 64 104 64 104 80H94C94 62 76 61 76 80H65C65 62 45 62 45 80H35C35 64 14 64 14 79H5Z',stone,1.55)+
+      path('M5 67Q77 59 135 67V70Q75 63 5 70Z',paper,1.25)+
+      repeat(4,n=>line('M'+(12+n*30)+' 80q12 -3 23 0',ink,1.2))+line('M38 82H58M68 81H76M77 85H91M99 83H109',ink,1.1),
+    ()=>water+path('M6 72L21 64L53 59L94 48L118 53L134 75L128 79L110 78L77 73L28 77Z',stone)+
+      house(39,68,25,19,red)+house(61,64,20,18,red)+tree(84,55)+tree(126,67,.82)+
+      box(95,29,20,31,paper)+box(107,29,8,31,stone)+gate(101,43,4,8)+
+      box(92,26,26,6,stone)+box(97,17,16,9,paper)+box(100,19,10,6,gold)+
+      path('M94 17L105 8L116 17Z',red)+line('M105 8V4',ink,1.6)+circle(105,4,1.4,gold)+
+      box(68,52,60,19,stone)+box(69,51,59,5,paper)+repeat(6,n=>box(71+n*10,48,6,5,paper,1))+
+      repeat(4,n=>gate(90+n*10,64,3,5))+gate(77,71,9,13)+
+      path('M9 74H78L90 77L103 77L86 80H67L49 77H7Z',shade,1)+ship(36,80,1.14)+ship(108,84,.55),
+    ()=>ground+tree(15,78,1.13)+tree(122,78,1.4)+house(13,74,24,24,blue,1)+house(90,70,32,25,red,1)+
+      path('M32 70V47L49 30L86 32L107 48V70Z',red)+box(44,37,49,36,stone)+
+      tower(55,75,19,45,22)+tower(87,75,17,34)+nave(71,76,.74)+
+      line('M47 31V22M63 31V22M81 40V33M93 40V33',ink,1.4)+
+      box(46,25,18,3,paper)+gate(52,24,5,8)+
+      house(22,80,23,20,red,1)+house(6,82,17,14,blue,1)+house(93,80,20,20,blue,1)+house(109,82,23,16,red,1)+
+      tree(46,82,.78)+tree(91,82,.66)+line('M51 79h34m-29 3h16',ink,1.32)
+  ];
+  function roofHill(){return house(50,64,29,13,red)+house(73,66,24,17,red)+tree(94,67,.75)}
+  return '<g stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round">'+(scenes[i]||scenes[0])()+'</g>';
+}
+
+
+const $=s=>document.querySelector(s),id=s=>document.getElementById(s);
+const icons={
+ undo:'<path d="M9 5 3 11 9 17M4 11H15Q21 11 21 17V19"/>',
+ reset:'<path d="M20 10A8.5 8.5 0 1 0 19 17M20 4V10H14"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q6 7 0 14"/>',
+ mute:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6"/>',
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.6Q12 12.3 12 14M12 17h.01" stroke-width="2.2"/>',
+ close:'<path d="M5 5 19 19M19 5 5 19"/>',
+ quill:'<path d="M3 21 15 9M6 18Q4 10 14 5l8-3-3 8-5 1 3 1q-4 6-11 6Z" fill="#ddb26b"/>',
+ pin:'<path d="M12 21Q4 13 5 8a7 7 0 0 1 14 0q1 5-7 13Z"/><circle cx="12" cy="9" r="2.5"/>',
+ crown:'<path d="M5 17 2 6l6 5 4-8 4 8 6-5-3 11Z" fill="currentColor" stroke-width=".9"/><path d="M5 20h14" stroke-width="2.4"/>',
+ house:'<path d="M2 8 12 2 22 8ZM3 19h18M2 22h20M5 11v5m5-5v5m4-5v5m5-5v5" stroke-width="2.1" fill="currentColor"/>',
+ official:'<path d="M4 3h16v10Q20 18 12 22 4 18 4 13Z" fill="none"/><path fill="currentColor" stroke-width=".7" d="M12 6l1.7 3.8 4.3.2-3.2 2.7 1.1 4.2L12 14.5 8.1 17l1.1-4.3L6 10l4.3-.2Z"/>',
+ sword:'<path d="m3 21 5-5M4 12l8 8M7 15 18 3h3v3L10 18ZM3 3l4 1 13 16M14 20l6-6"/>',
+ coin:'<circle cx="12" cy="12" r="10" fill="#e6aa43" stroke="#8b5a19"/><circle cx="12" cy="12" r="7" fill="#ffd884" stroke-width=".95" stroke="#af7728"/><path stroke="#995918" fill="#bb7d22" d="m12 8 3 4-3 4-3-4Z"/>',
+ key:'<circle cx="7" cy="10" r="5"/><path d="M12 10h10v5h-3v-4m-3 0v3"/>',
+ flag:'<path d="M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0"/>',
+ arrow:'<path d="M2 13h19l-7-7m7 7-7 7"/>'
+};
+function icon(i,attr=''){return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${attr}>${icons[i]}</svg>`}
+function crest(){return `<svg viewBox="0 0 62 62" aria-hidden="true" stroke="#eec076" stroke-width="1.2" fill="none"><circle cx="31" cy="30" r="20" opacity=".7"/><circle cx="31" cy="30" r="17" opacity=".42" stroke-dasharray="2 3"/>${[-1,1].map(dir=>`<g transform="translate(31 30) scale(${dir} 1)"><path d="M-5 27Q39 19 19-16"/>${A(10,i=>`<g transform="rotate(${i*14-39}) translate(23 0)"><path d="M1 2Q8-1 5-6 1-3 1 2M0 2Q-6-1-3-5 0-3 0 2" fill="#eec076" stroke-width=".6"/></g>`)}</g>`).join('')}<g transform="rotate(40 31 31)" stroke-width="3"><circle cx="31" cy="20" r="6.5"/><path d="M31 26V47M31 40H37M31 45H36"/></g><path d="M31 1L34 5 31 9 28 5Z" fill="#eec076"/></svg>`}
+function illus(t){
+let x={
+ official:`<path d="M9 20L32 9 55 20 51 46 31 60 11 46Z" fill="#c3843b"/><path d="M10 18L32 6 54 18 49 43 32 55 15 43Z" fill="#2e5970"/><path d="M15 20L32 11 49 20 45 40 32 50 19 40Z" stroke="#eabf70"/><path d="M26 35Q14 30 22 25q5-3 9 9-9-11 1-18 9 8 1 18 4-11 9-9 8 5-4 10 4-6-3 0l4 7-7-3-7 3 4-7q-6-6-3 0Z" fill="#f5ce77" stroke-width="1.1"/><path d="M25 35h14" stroke="#f6df9f" stroke-width="3"/><path d="M4 35 9 38M55 38l5-4M5 13l9 1m36 0 9-3M32 1v2" stroke="#98613b"/>`,
+ house:`<path d="M4 52H60V57H4ZM9 47H55V52H9ZM9 25V46H55V25Z" fill="#d9a753"/><path d="M12 26V47H52V26Z" fill="#476951"/>${A(4,i=>`<path transform="translate(${11+i*12})" d="M-1 26h8v3H6v14h1v4h-8v-4h1V29h-1Z" fill="#fff1c8" stroke-width="1.7"/>`)}<path d="M4 20 32 5 60 20V25H4Z" fill="#e4b664"/><path d="M11 20 32 10 53 20Z" fill="#fff2ce"/><path d="M32 14l2 2-2 2-2-2Z" fill="#88583c"/>`,
+ sword:`<path d="M10 57 50 8M11 50 42 9 53 5 50 17 17 54Z" fill="#e8bc75"/><path d="M9 40 25 53M17 43 47 12"/><path d="M15 19l34 37" stroke-width="4"/><path d="M16 20 29 6Q38 10 45 4L33 21Q28 24 24 29Z" fill="#ad4737"/><path d="M13 16Q4 7 13 7 19 8 13 16Z" fill="#d9ad56"/>`,
+};return `<svg viewBox="0 0 64 64" class="pic" fill="none" stroke="#203845" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${x[t]}</svg>`}
+const grain=()=>{const c=document.createElement('canvas');c.width=c.height=180;let x=c.getContext('2d');if(!x)return;const data=x.createImageData(180,180);for(let i=0;i<data.data.length;i+=4){let g=Math.floor(Math.random()*160);data.data.set([g,g,g,Math.random()*60],i)}x.putImageData(data,0,0);document.documentElement.style.setProperty('--grain','url('+c.toDataURL()+')')};
+
+
+// Planche gravée. The map is a schematic game board, with hand-drawn contours.
+const coords=[[456,280],[351,115],[176,225],[292,419],[590,372],[510,492],[698,183]],
+ring=[1,6,4,5,3,2], near=i=>[ring[(ring.indexOf(i)+5)%6],ring[(ring.indexOf(i)+1)%6]];
+const A=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+// Main peninsula and neighboring countries
+function atlas(){
+let seed=3424;
+const rand=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
+const b=(d,c,w=1,f='none',a='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" ${a}/>`;
+let main='M-20 153 L75 160 95 170 142 153 173 179 193 178 223 170 238 178 249 164 236 134 222 117 224 96 254 102 272 137 307 142 336 130 313 114 340 96 Q401 73 418 53 L444 9 503 -350 H1270 V510 L800 501 718 499 695 524 652 540 640 560 616 562 621 573 591 582 570 574 552 582 529 573 510 577 487 568 465 570 454 563 436 567 410 579 399 593 400 612 412 629 428 663 599 963 H-240 V620 L79 594 166 557 204 532 218 491 223 440 226 407 235 414 244 440 245 432 243 416 237 402 226 391 235 380 219 363 220 346 199 342 174 315 170 302 185 302 177 291 152 284 131 286 139 273 113 276 101 254 95 262 84 249 53 250 68 241 56 232 74 225 47 221 52 209 75 200 87 192 110 188 120 193 137 187 153 195 164 184 157 174 181 182 Z';
+// The channel flows around the Normandy headland.
+main='M154 195 L173 186 194 188 211 174 232 178 240 172 227 143 218 113 217 99 242 104 260 101 258 120 271 139 289 132 302 136 316 128 309 114 339 96 '+main.substring(main.indexOf('Q401'),main.lastIndexOf('153 195'))+'Z';
+let south='M-245 842 Q64 579 153 558 L192 533 210 532 267 556 318 573 346 575 387 597 402 607 470 695 569 976 H-270Z';
+let north='M-340 -400 H748 L305 -20 L281 19 255 20 246 30 218 27 204 42 171 37 152 48 146 42 131 57 119 52 97 62 67 54 49 70 33 65 12 77 -30 80 Z';
+let front='M440 -340 L480 2 498 32 535 42 540 62 554 65 566 56 585 76 600 96 633 91 659 103 671 127 720 141 765 162 740 195 729 243 723 259 711 278 676 280 682 296 642 346 656 354 680 340 693 368 679 380 695 397 714 409 703 430 719 452 708 475 725 491 709 517 692 528';
+let other=front+' L833 504 1270 531 1270 -340Z';
+let sp= 'M205 533 Q225 537 238 543 T274 556 L290 571 308 563 318 578 354 575 362 587 378 581 400 603';
+const ink='#294b50';
+let tex=`<defs>
+<pattern id="wave" width="58" height="21" patternUnits="userSpaceOnUse"><path d="M0 6 q8-4 15 0t15 0m4 10 q6-4 12 0t12 0" stroke="#244b50" stroke-width=".7" opacity=".2" fill="none"/></pattern>
+<pattern id="hatch" width="5" height="5" patternTransform="rotate(30)" patternUnits="userSpaceOnUse"><path stroke="#805a34" opacity=".2" d="M0 0V5"/></pattern>
+<pattern id="dots" width="10" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="3" r="0.75" fill="#725d33" opacity=".21"/><circle cx="8" cy="11" r="0.5" fill="#725d33" opacity=".15"/></pattern>
+<radialGradient id="sea"><stop stop-color="#bcd4c1"/><stop offset="1" stop-color="#73acaf"/></radialGradient>
+<radialGradient id="earth"><stop stop-color="#fff0c9"/><stop offset=".64" stop-color="#f0dfb1"/><stop offset="1" stop-color="#e2c897"/></radialGradient>
+<clipPath id="terre"><path d="${main}"/></clipPath>
+<g id="pine"><path d="M0 0v4m-5 0h10" fill="none" stroke="#686547" stroke-width=".8"/><path d="M-4 1L-2 -4 -3 -4 0 -10 3 -4 2 -4 4 1Z" stroke="#4e623f" stroke-width=".85" fill="#84955c"/><path d="M0-9V0L4 1Z" fill="#425e44"/></g>
+<g id="hill"><path d="M-17 4 -12 -2 -9 -3 -2 -14 1 -17 6 -9 7 -6 15 3" fill="#e9ce97" stroke="#8b7046" stroke-width="1.25"/><path d="M1-16L-3 -3 -1 -4 -3 1 6-7Z" fill="#b79864"/><path d="M4-11L-1 1M7-7L3 2M9-5L6 2M11-3L9 2" stroke="#806942" stroke-width="1.15"/><path d="M-4-10L1-17 5-10 3-11 1-9 -1-11Z" fill="#fff9e3" stroke="#806942" stroke-width=".8"/></g></defs>`;
+let land=`<rect x="-300" y="-120" width="1500" height="990" fill="url(#sea)"/><rect x="-300" y="-120" width="1500" height="990" fill="url(#wave)"/>`;
+for(let d of [main,south,north]){
+ for(let j=4;j>0;j--)land+=b(d,'#345e60',j*6,'none',`opacity="${.055+(.01*(4-j))}"`)+b(d,'#dae1c3',j*6-1.6,'none','opacity=".13"');
+ land+=b(d,'#38595a',2.3,d===main?'url(#earth)':'#ccb988');
+}
+land+=b(other,'none',0,'#d1bf93')+b(south,'none',0,'url(#hatch)')+b(north,'none',0,'url(#hatch)')+b(other,'none',0,'url(#hatch)');
+for(let d of [front,sp])land+=b(d,'#a36e52',6,'none','opacity=".19"')+b(d,'#8c5234',1.1,'none','stroke-dasharray="5 3"');
+land+='<g clip-path="url(#terre)"><rect width="980" height="700" fill="url(#dots)"/>';
+let waters=['M251 442Q263 398 288 422T353 429Q376 412 394 422','M174 305 Q228 295 239 308T288 311Q311 314 350 293T403 307Q427 326 455 334T470 396','M310 116 Q382 137 377 166T401 205Q424 222 457 266T529 281Q569 266 580 307','M491 572 Q527 544 551 523T564 469Q581 446 579 413T588 368L622 357Q636 345 673 358','M590 371 Q566 345 592 318T616 236'];
+for(let d of waters)land+=b(d,'#fff5ce',4.2)+b(d,'#6c9fa0',2.2);
+for(let [x,y,n,w,h,id] of [[700,365,45,78,128,'hill'],[757,85,30,100,60,'hill'],[318,554,33,140,39,'hill'],[472,423,13,71,64,'hill'],[255,235,28,92,61],[373,349,27,86,44],[518,125,28,79,36],[594,230,19,81,38],[345,165,13,50,19],[408,496,17,65,36],[658,448,15,58,36],[485,40,11,40,20],[325,515,15,67,20],[654,293,21,43,31],[235,327,12,32,10],[101,218,13,43,20],[685,484,15,35,30]]){
+let marks=Array.from({length:n},()=>[x+rand()*w-w/2,y+rand()*h-h/2,.5+rand()*.73]).sort((a,b)=>a[1]-b[1]);
+land+=marks.map(([px,py,k])=>`<use href="#${id||'pine'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${k.toFixed(2)})" opacity=".8"/>`).join('');
+}
+land+='</g>';
+let compass=`<g transform="translate(97 100)" stroke="#304f50" fill="#f5e8bf"><circle r="40" fill="#eae1b2" opacity=".55"/><circle r="32" stroke-dasharray="1 2" stroke-width="4" fill="none"/><circle r="37" fill="none"/>${A(8,i=>`<g transform="rotate(${45*i}) scale(${i%2?.63:1})"><path d="M0-48 L-9 0H9Z"/><path d="M0-48V0H9Z" fill="${!i?'#b94932':'#365358'}"/></g>`)}<circle r="6" fill="#dca946" stroke-width="2"/><text y="-53" font-family="Georgia" font-size="14" font-weight="bold" text-anchor="middle" fill="#284a50" stroke="none">N</text></g>`;
+let frigate=`<g transform="translate(110 409) rotate(-6)" stroke="#274952" stroke-linejoin="round" fill="none">
+<path d="M-36 18L-55-3 -34 5 4 10 41 6 51 0 45 16 39 22Z" stroke-width="2" fill="#395762"/><path d="M-42 8Q0 19 46 10M-36 14Q0 23 44 15" stroke="#dcb674" stroke-width="1.7"/>
+<path d="M-68-14L-32 7M-25 11V-49M5 10V-69M34 9V-42" stroke-width="2.5"/><path d="M-65-12L-25-43 6-62 49 5M-25-39L-15 9 6-57 25 10M34-35L53 1"/>
+${[[-25,-38,25,2],[5,-55,32,3],[34,-30,18,2]].map(([x,y,w,n])=>`<g transform="translate(${x} ${y})"><path d="M0 -7 q12 -6 20 1l-5 2 6 4Q11 -4 0 1Z" fill="#b14b34"/>${A(n,j=>`<g transform="translate(0 ${j*(3-y)/n+2}) scale(${(w-4*(n-j-1))/30} ${(-y+2)/n/18})"><path d="M-13 0 Q-19 10 -15 17Q-1 14 14 18Q10 9 15 1Z" fill="#fff0c7" stroke-width="1.4"/><path d="M-11 2Q-15 8 -12 15M-8 2Q-10 9 -9 14M12 2Q9 8 11 16" stroke="#b4955f"/><path d="M-17 0H18" stroke-width="1.8"/></g>`)}</g>`).join('')}
+<path d="M-58 22q11-3 16 0t16 0 16 0 16 0 16 0 16 0 16 0M-43 28h62m5 0h17m11-4h13M-62 31h20" stroke-width="1.6"/></g>`;
+return tex+land+compass+frigate+`<g fill="#244754" text-anchor="middle" font-size="14" letter-spacing="5" font-weight="600" opacity=".8"><text x="119" y="460" transform="rotate(-8 119 460)"${wordAttr('ocean',{})}>${esc(P('ocean'))}</text><text x="728" y="554" transform="rotate(-11 728 554)"${wordAttr('med',{})}>${esc(P('med'))}</text></g>`;
+}
+
+// Local visual feedback for decrees, linked cities and changes of government.
+function flashAt(i,text,colour,ms=0){
+ if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const root=document.querySelector('[data-i="'+i+'"]');if(!root)return;
+ const el=document.createElement('span');el.className='burst';el.textContent=text;el.style.setProperty('--t',ms+'ms');el.style.background=colour;el.setAttribute('aria-hidden','true');root.appendChild(el);
+ el.addEventListener('animationend',()=>el.remove(),{once:true});
+}
+function courier(j,from,to,c){
+ const line=document.createElementNS('http://www.w3.org/2000/svg','g');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const [x,y]=coords[from],[a,b]=coords[to];
+ line.setAttribute('class','courier');
+ line.innerHTML=`<circle r="13" fill="${c}" stroke="#ffe3a0" stroke-width="2"/><path d="M-7-4h14v9h-14z" fill="#fff1c7"/><path d="M-7-4 0 1 7-4" fill="none" stroke="${c}" stroke-width="1.2"/><animateMotion path="M${x} ${y} Q${(x+a)/2} ${(y+b)/2-18} ${a} ${b}" dur=".62s" begin="indefinite" fill="freeze"/>`;
+ line.setAttribute('transform','translate('+x+' '+y+')');
+ id('roads').append(line);
+ const motion=line.querySelector('animateMotion');
+ if(!motion||!motion.beginElement){line.remove();return}
+ line.setAttribute('visibility','hidden');
+ setTimeout(()=>{if(line.isConnected){line.removeAttribute('transform');line.removeAttribute('visibility');motion.beginElement()}},j*64);
+ setTimeout(()=>line.remove(),700+j*64)
+}
+function commands(tos,turn){
+ const colour=turn?'#952e25':'#1a527d';
+ tos.forEach((i,j)=>{courier(j,0,i,colour);flashAt(i,P(turn?'restoreOff':'restoreOn'),colour,395+j*67)});
+}
+
+
+const costSets=[[0,2,3,3,4,3,3],[0,3,3,5,4,4,3],[0,3,4,5,4,5,3]];
+const ids=[1,2,3,4,5,6];
+const dialog=id('pop');
+let s,steps=[],sound=true,audio=null,modal='';
+function note(freq,t=0,len=.14,shape='sine',level=.065){
+ if(!sound)return;
+ try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==='suspended')audio.resume().catch(()=>{});
+ const now=audio.currentTime+t,o=audio.createOscillator(),g=audio.createGain();
+ o.frequency.value=freq;o.type=shape;
+ g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(level,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+len);
+ o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+len+.02);
+ }catch(e){}
+}
+function cue(k){const seq={city:[415],g:[147,220],c:[392,493.88,587],turn:[330,277,220,165],rebel:[147,196,220,294],win:[294,370,440,587,740,880],lose:[311,233,196],undo:[262,196]};
+ (seq[k]||[350]).forEach((f,i)=>note(f,i*(k==='turn'?.145:.082),k==='city'?.09:.34,k==='g'||k==='rebel'?'triangle':'sine',k==='city'?.04:.079))}
+function start(mode=0){
+ s={m:mode,stage:0,term:1,ap:8,limit:8,city:1,law:[0,0,0,0,0,0,0],guard:-1,log:[],notice:T('pIntro')};
+ steps=[];render(); 
+}
+const isGov=i=>s.law[i]===1,isFree=i=>s.law[i]===2;
+const same=i=>isFree(i)||(!s.stage&&isGov(i));
+const nSame=()=>ids.filter(same).length,nFree=()=>ids.filter(isFree).length,linked=()=>ids.filter(isGov);
+const discount=i=>near(i).filter(isFree).length;
+const price=i=>Math.max(1,costSets[s.m][i]-discount(i))+(i===s.guard?1:0);
+const target=()=>linked().sort((a,b)=>price(a)-price(b)||a-b)[0]??-1;
+const canWin=()=>s.stage===1&&nFree()>=5;
+const canRebel=()=>s.stage&&s.term<3&&s.ap>=3&&!canWin();
+function canDo(i,k){if(i===0||isFree(i))return false;return k==='g'?(!s.stage&&!isGov(i)&&s.ap>=1):price(i)<=s.ap}
+const available=()=>ids.some(i=>canDo(i,'c')||canDo(i,'g'));
+const stuck=()=>s.stage?!canWin()&&!canRebel()&&!available():nSame()<5&&(s.ap<5-nSame()||!available());
+function record(){steps.push(JSON.stringify(s))}
+function undo(){if(steps.length){s=JSON.parse(steps.pop());render();cue('undo')}}
+function best(ex=0){
+ let list=ids.filter(i=>!isFree(i)&&i!==ex).sort((a,b)=>(s.stage?0:Number(isGov(a))-Number(isGov(b)))||price(a)-price(b)||a-b);
+ return (list.find(i=>canDo(i,'c')||canDo(i,'g'))||list[0]||ex||1)
+}
+function nextPlace(i){
+ const k=ring.indexOf(i);
+ const round=ring.slice(k+1).concat(ring.slice(0,k+1));
+ if(!s.stage&&nSame()<6){const fresh=round.find(j=>!s.law[j]);if(fresh)return fresh}
+ return round.find(j=>canDo(j,'c'))||best(i)
+}
+function select(i){
+ s.city=i;
+ if(!i)s.notice=T(s.stage?'pParisOppo':'pParisGovt');
+ else if(isFree(i))s.notice=T('pSelectCouncil',{'城市':towns[i]});
+ else if(i===s.guard)s.notice=T('pSelectGuard',{'城市':towns[i]});
+ else if(isGov(i))s.notice=T(s.stage?'pSelectOppo':'pSelectGovt');
+ else s.notice=discount(i)?T('pSelectDiscount',{'城市':towns[i],'点数':discount(i)}):T('pSelectAdj',{'邻城':near(i).map(j=>towns[j]).join('、')});
+ cue('city');render();
+}
+function play(k){
+ const i=s.city;if(!canDo(i,k))return;
+ record();
+ const c=k==='c',was=isGov(i),cost=c?price(i):1;
+ const prev=ids.map(j=>price(j));s.ap-=cost;s.law[i]=c?2:1;
+ const nb=near(i).filter(j=>!isFree(j)&&price(j)<prev[j-1]);
+ s.notice=c?T(was?'pActReplace':'pActCouncil',{'城市':towns[i]})+(nb.length?T('pActAdjacent',{'邻城':nb.map(j=>towns[j]).join('、')}):T('pActLasting')):T('pSentGov',{'城市':towns[i]});
+ if(!s.stage&&nSame()===5)s.notice=T('pReady');
+ if(canWin())s.notice=nFree()===5&&available()?T('pOneLeft'):T('pWon',{'数量':nFree()});
+ if(s.stage&&!canWin()&&!canRebel()&&!available())s.notice=T('pShortOppo');
+ cue(k);s.city=nextPlace(i);render([i]);
+ if(c){flashAt(i,P('pFlashCouncil'),'#196049');for(let j of nb){courier(0,i,j,'#226148');flashAt(j,P('pFlashReduced'),'#296a50',400)}}
+ else {courier(0,0,i,'#265675');flashAt(i,P('pFlashGov'),'#204e79',320)}
+}
+function handoff(){
+ if(s.stage||nSame()<5)return;
+ record();const n=nSame(),g=target(),lost=linked();
+ s.log.push({n,lost:lost.slice(),p:nFree(),guard:g});
+ s.stage=1;s.guard=g;s.limit=s.ap=n;s.city=g>0?g:best();
+ s.notice=lost.length?T('pHandoffLoss',{'数量':lost.length}):T('pHandoffNone');
+ if(g>0)s.notice+=' '+T('pHandoffGuard',{'城市':towns[g]});
+ render(lost);commands(lost,true);cue('turn');
+}
+function revolt(){
+ if(!canRebel())return;
+ record();const gain=linked();s.term++;s.stage=0;s.guard=-1;s.limit=s.ap=3;
+ s.city=best();s.notice=T('pReclaimed',{'数量':gain.length});
+ render(gain);commands(gain,false);cue('rebel');
+}
+function paintRoutes(){
+ let html='',color=s.stage?'#a43b2f':'#1c5684';
+ for(let k=0;k<6;k++){
+ let i=ring[k],j=ring[(k+1)%6],a=coords[i],b=coords[j],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,active=isFree(i)||isFree(j);
+ let cp=[[523,86],[696,307],[640,455],[402,520],[191,350],[226,112]][k];
+ let d='M'+a.join(' ')+' Q'+cp.join(' ')+' '+b.join(' ');
+ html+=`<path d="${d}" fill="none" stroke="#fff6ce" stroke-width="5" opacity=".83"/><path d="${d}" fill="none" stroke="${active?'#28735a':'#775236'}" stroke-width="${active?3.4:2.2}" stroke-dasharray="5 5"/>`;
+ }
+ for(let i of linked()){let [x,y]=coords[i];let d=`M456 280 Q${(x+456)/2+(i%2?-13:12)} ${(y+280)/2+9} ${x} ${y}`;
+ html+=`<path d="${d}" stroke="#ffedb1" stroke-width="7" fill="none"/><path d="${d}" stroke="${color}" stroke-width="4.6" fill="none"/><path d="${d}" stroke="#fff0b2" stroke-width="1.1" fill="none" class="cord"/>`}
+ id('roads').innerHTML=html;
+}
+function flag(c,shape){
+ return `<g transform="translate(108,8)" stroke="#263844" stroke-width="1.6" stroke-linejoin="round"><path d="M0 45V-5" stroke-width="2.2"/><circle cy="-6" r="2.6" fill="#ffd77c"/><g class="flagcloth"><path d="M1-3Q10-7 20-3T37-3L32 6 37 15Q29 19 19 15T1 15Z" fill="${c}"/><path d="M3-2V14" stroke="#f1cf80" stroke-width="2.5"/><g transform="translate(9 -1) scale(.6)" color="#ffedb1" stroke="#ffedb1" fill="none" stroke-width="2.6">${icons[shape]}</g></g></g>`
+}
+function piece(i,change){
+ const [x,y]=coords[i],p=!i,blue=p?!s.stage:same(i),free=isFree(i),active=i===s.city;
+ const shape=p?(blue?'key':'crown'):free?'house':isGov(i)?'official':'crown';
+ const ename=P(p?(s.stage?'pChipParty':'pChipCapital'):free?'pMapCouncil':isGov(i)?(s.stage?'pMapReversed':'pMapGovernor'):'pMapExempt');
+ const feeLabel=(!p&&!free)?P('pMapFeeLabel',{'点数':price(i)}):'';
+ const fee=(!p&&!free)?`<span class="mark ${s.guard===i?'guarded':''}" title="${esc(feeLabel)}">${price(i)}</span>`:'';
+ const aria=esc(towns[i]+'，'+ename+(fee?'，'+feeLabel:''));
+ return `<button data-k="pick" data-i="${i}" aria-pressed="${active}" class="city ${p?'paris ':''}${free?'free':blue?'bleu':''} ${active?'selected':''} ${change?'changed':''}" aria-label="${aria}" style="left:${x/830*100-(p?11:9)}%;top:${y/640*100-(p?12:11)}%"><span class="glow"></span>
+ <svg class="diorama" viewBox="0 0 140 96" aria-hidden="true">${town(i)}${flag(free?'#21644d':blue?'#204e79':'#af3325',shape)}</svg>${fee}<span class="plaque">${icon(shape)}<span>${T('town'+i)}${p?' · '+T(blue?'pMapPlayer':'pMapParty'):''}</span></span></button>`;
+}
+function button(k,title,symbol='',enabled=true,extra=''){
+ return `<button class="btn ${extra}" data-k="${k}" ${enabled?'':'disabled'}>${symbol?icon(symbol):''}${title}</button>`
+}
+function card(k,title,desc,cost,img,enabled=true){
+ return `<button class="choice" data-k="${k}" ${enabled?'':'disabled'}>${illus(img)}<span class="word"><strong>${title}</strong><span class="cost">${icon('coin')}${cost}</span><em>${desc}</em></span></button>`
+}
+const canCrown=()=>s.term>1&&!s.stage&&nSame()===6&&linked().length>0;
+function panel(){
+ let i=s.city,out=!!s.stage,n=nSame(),done=canWin(),bad=stuck(),title=T(out?'pTitleOppo':'pTitleGovt'),goal=T(out?'pGoalOppo':'pGoalGovt');
+ let chip=T(i===0?(out?'pChipParty':'pChipCapital'):isFree(i)?'pChipCouncil':isGov(i)?out?'pChipOppo':'pChipGovt':'pMapExempt');
+ let citybar=`<div class="citytitle"><h2>${icon('pin')}${T('town'+i)}</h2><span class="status ${isFree(i)?'ok':(i?same(i):!out)?'blue':''}">${chip}</span></div>`;
+ let choices='',foot='',hint='';
+ if(!i||isFree(i)){
+ let next=best();choices=`<div class="special">${illus(i?'house':'official')}<strong>${T(i?'pLocalTitle':'pCapitalTitle')}</strong><p>${T(i?'pLocalDesc':'pCapitalDesc')}</p>${next!==i&&!isFree(next)?button('next',T('pShowCity',{'城市':towns[next]}),'pin',true,'ghost'):''}</div>`;
+ }else{
+ if(!out)choices+=card('g',T(isGov(i)?'pGovDone':'actGov'),T(isGov(i)?'pGovDoneDesc':'pGovDesc'),1,'official',canDo(i,'g'));
+ let fee=price(i);
+ let desc=i===s.guard?T('pCouncilGuard'):discount(i)?T('pCouncilDiscount',{'点数':discount(i)}):T('pCouncilDesc');
+ choices+=card('c',T(isGov(i)?'pCouncilReplace':'actCouncil'),desc,fee,'house',canDo(i,'c'));
+ if(out)choices+=card('rebel',T(s.term>=3?'pRiseEmpty':'pRise'),T(s.term>=3?'pRiseEmptyDesc':'pRiseDesc'),3,'sword',canRebel());
+ }
+ if(done){hint=T(nFree()===5&&available()?'pHintOneLeft':'pHintWon');foot=button('win',T('pWin'),'house')}
+ else if(bad){hint=T(!out?'pHintFailGovt':'pHintFailOppo');foot='<div class="fork">'+button('undo',T('pUndo'),'undo',steps.length>0,'faint')+button('loss',T('pLoss'),'flag',true,'warn')+'</div>'}
+ else if(!out){
+ hint=n<5?T('pHintStart'):T('pHintTurn',{'数量':linked().length});
+ foot=button('handoff',n>=5?T('pHandoff'):T('pHandoffWait',{'数量':5-n}),'key',n>=5);
+ if(canCrown())foot='<div class="fork">'+foot+button('rule',T('pRule'),'crown',true,'warn')+'</div>';
+ }else {
+ hint=s.term<3?T('pHintRises',{'数量':3-s.term}):T('pHintLastTerm');
+ foot=button('again',T(i===0||isFree(i)?'pNext':'pJournal'),'quill',true,'faint');
+ }
+ if(!out&&n<5&&s.ap===5-n&&!ids.some(j=>!s.law[j]&&price(j)===1))hint=T('pHintLastGov');
+ let stats=`<div class="statrow"><div class="stat"><label>${T('pAp')}<b>${s.ap}</b></label><div class="pips">${A(s.limit,j=>'<i class="'+(j<s.ap?'lit':'')+'"></i>')}</div></div><div class="stat"><label>${T('pTaxCount')}<b>${n}<small> / 6</small></b></label><div class="pips">${A(6,j=>icon(j<nFree()?'house':j<n?'official':'crown','style="color:'+(j<nFree()?'#9cdec2':j<n?'#f9cb73':'#8da0a4')+'"'))}</div></div></div>`;
+ id('desk').innerHTML=`<div class="goal"><div class="eyebrow">${T(out?'pLeaderOppo':s.term===1?'pLeader':'pLeaderBack')}</div><h1>${title}</h1><p>${goal}</p></div>${stats}<div class="orders">${citybar}${choices}</div><div class="footer"><div class="advice">${hint}</div>${foot}</div>`;
+}
+function render(changed=[]){
+ id('undo').disabled=!steps.length;id('key').classList.toggle('out',!!s.stage);
+ id('key').innerHTML=`<div>${icon('crown','style="background:#a1392c"')}${T('pMapExempt')}</div><div>${icon('official','style="background:#1a5078"')}${T(s.stage?'pMapReversed':'pMapGovernor')}</div><div>${icon('house','style="background:#20604e"')}${T('pMapCouncil')}</div><div><i>2</i>${T('pMapPrice')}</div>`;
+ id('track').innerHTML=`<b>${T('level'+s.m)} · ${T('pTerm',{'届数':'零一二三'[s.term]})}</b><span class="step ${!s.stage?'now':''}">${T('pTrackGovt')}</span><i></i><span class="step">${T('pTrackHandoff')}</span><i></i><span class="step ${s.stage?'now':''}">${T('pTrackOppo')}</span>`;
+ paintRoutes();
+ id('pieces').innerHTML=coords.map((_,i)=>piece(i,changed.includes(i))).join('');
+ let msg=s.notice;
+ if(stuck()&&!s.stage)msg=T('pShortGovt',{'数量':5-nSame()});
+ id('news').innerHTML=`<span class="tip">${icon('quill')}<span>${msg}</span></span>`;
+ panel();
+}
+
+const playKeys=['start','middle','hard'];
+function routePic(i,isCouncil){
+ const iconName=isCouncil?'house':'official',shade=isCouncil?'#1d654f':'#265478';
+ const name=isCouncil?T('actCouncil'):T('actGov');
+ const amount=isCouncil?T('dCouncilCost'):T('dGovCost');
+ const result=isCouncil?T('dCouncilResult'):T('dGovResult');
+ return `<div class="approach ${isCouncil?'legislature':'decree'}">
+  <div class="street"><svg viewBox="0 -4 150 101" aria-hidden="true">${town(i)}${flag(shade,iconName)}</svg></div>
+  <div class="labelbar">${icon(iconName)}<b>${name}</b></div>
+  <div class="fee">${icon('coin')}${amount}</div>
+  <div class="outcome">${result}</div></div>`
+}
+function levels(){
+ return playKeys.map((key,i)=>`<button data-k="${key}" class="difficulty d${i}" aria-label="开始${esc(P('level'+i))}局"><span aria-hidden="true" class="diamonds">${A(3,j=>'<i class="'+(i>=j?'full':'')+'"></i>')}</span>${T('level'+i)}</button>`).join('')
+}
+function ruleMore(){
+ return `<details class="detail"><summary>${T('dDetails')}</summary>
+ <div class="detailtext">
+ <p>${T('dDetailCost')}</p>
+ <p>${T('dDetailPower')}</p>
+ <p>${T('dDetailRebel')}</p>
+ <p>${T('dDetailNotes')}</p></div></details>`
+}
+function welcome(first=true){
+ const lead=`<div class="pledge">${T('dPledge')}<br class="phoneOnly">${T('dTask')}</div>
+ <div class="instruction">${icon('coin')}${T('dFirstStep')}</div>
+ <div class="routes">${routePic(1,false)}${routePic(2,true)}</div>
+ <div class="cycleRules"><div>${icon('key')}<span>${T('dFirstRule')}</span></div>
+ <div>${icon('flag')}<span>${T('dSecondRule')}</span></div></div>`;
+ const controls=first?levels():button('dismiss',T('dContinue'),'key');
+ const label=`<span>${T('brand')} · ${first?T('dGuide'):T('dHelpName',{'难度':modes[s.m]})}</span>`;
+ popup(first?'welcome':'help',label,T('dWelcome'),lead+(first?`<div class="chooseTitle">${T('dChoose')}</div>`:ruleMore()),controls);
+ if(first){dialog.querySelector('.x')?.remove();dialog.querySelector('.difficulty')?.focus({preventScroll:true})}
+}
+function reset(){
+ popup('reset',T('dResetTag',{'难度':modes[s.m]}),T('dResetTitle'),`<p class="big">${T('dResetWarn')}</p><p class="caption">${T('dResetNote')}</p>`,levels());
+ dialog.querySelector('.x')?.focus({preventScroll:true})
+}
+function replayActions(){
+ return button(playKeys[s.m],T('dAgain'),'reset')+button('reset',T('dChange'),'',true,'ghost')+button('dismiss',T('dView'),'',true,'ghost')
+}
+function lastCity(){
+ const i=ids.find(i=>!isFree(i));
+ const city=towns[i],need=price(i);
+ popup('win',`<span>${T('level'+s.m)} · ${T('dLastTag')}</span>`,T('dLastTitle'),
+ `<p class="big">${T('dLastText',{'城市':city})}</p>
+ <div class="compare"><div>${T('dLastPrice')}<strong>${T('dLastPoint',{'点数':need})}</strong></div>${icon('coin')}<div>${T('dLastLeft')}<strong>${T('dLastPoint',{'点数':s.ap})}</strong></div></div>
+ <p>${T('dLastReason')}</p>
+ <blockquote>${T('dLastAsk')}</blockquote>`,
+ replayActions(),`<div class="lastTown"><svg viewBox="0 -5 150 104" aria-hidden="true">${town(i)}${flag('#a1392c',isGov(i)?'official':'crown')}</svg></div>`);
+ cue('win')
+}
+
+const hands=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="210" viewBox="0 0 600 210" fill="none" stroke="#203845" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+<g stroke="#cb943f" stroke-width="2">
+<path d="M296 45l15-30m1 37 14-16m2 27 40-16m-26 17 13-2m-98 67 1 42m-18-42-10 27m48-26 8 21m-65-33-12 16m-10-99-12-13M270 43l1-14"/>
+<path d="M339 10Q340 24 350 24Q340 24 339 38Q338 24 328 24Q338 24 339 10M215 163Q216 173 223 173Q216 173 215 185Q214 173 207 173Q214 173 215 163" fill="#cb943f" stroke-width="1"/>
+</g>
+<g fill="#efc293">
+<path d="M482 119Q440 118 409 126Q392 133 371 134L327 117Q313 111 312 123Q316 144 360 157Q387 178 410 177L466 171L490 168Z"/>
+<path d="M420 128Q387 130 368 136L319 119Q300 113 299 124Q300 136 339 150L374 162Q400 173 420 157"/>
+<path d="M404 135Q389 138 374 137L344 132L306 121Q292 117 291 125Q288 131 312 141L354 160L386 168"/>
+<path d="M488 112Q470 114 450 105Q436 96 424 96Q414 96 393 104Q380 109 386 116Q391 122 403 119Q414 117 421 122Q404 130 392 141Q382 147 352 146L321 137Q303 130 302 139Q304 146 322 153L361 169Q386 178 416 179Q436 179 459 173L488 170" fill="#ffdfb1"/>
+<path d="M465 153Q434 171 404 171L359 165L315 147L321 151L362 168Q410 188 465 170M465 122Q445 118 435 109Q427 101 417 103Q405 105 388 116Q393 120 403 117Q425 112 437 126L445 130Q441 135 419 146Q433 149 446 143L462 133Z" fill="#c77c54" stroke="none"/>
+<path d="M420 122Q431 118 441 129M402 106l3 7m2-8 3 6M420 149q11-2 22-10M425 153q12-2 18-9M387 152q-15 0-24-5M392 138l-2 9M356 147l-1 6m-29-14-2 4m-10-20-2 6m22 2-2 6m9-6-3 8m12-6-3 8m9-6-2 7" stroke-width="1.25"/>
+<path d="M347 161l-13-11m26 16-15-12m23 15-13-10m21 12-9-8m17 10-8-9m16 10-7-8m15 9-7-8m15 9-7-7m15 7-6-6m14 5-4-6m13 5-4-6m12 5-4-7m12 6-5-8m12 6-4-9m10 8-4-11M385 110q7-5 11-2l-1 6q-8 5-10 0M303 138q5-1 11 3l-2 4-7-3M292 122q6 0 11 3l-1 4-8-3" stroke-width="1.1"/>
+</g>
+<g fill="#ffdfb1">
+<path d="M102 44L139 52Q154 51 178 48Q198 45 218 51L245 60Q255 64 254 73L244 91Q238 99 228 90L230 77L209 76L207 95Q211 105 202 111L191 110Q185 117 175 112Q165 117 155 110L132 97L98 94Z"/>
+<path d="M126 75Q159 103 182 85L215 75L232 82Q235 94 229 98L203 104Q176 124 155 108L123 94Z" fill="#bf774e" stroke="none"/>
+<path d="M162 91Q175 93 176 105Q177 115 167 114Q152 111 150 101M173 86Q188 91 192 104Q194 117 181 114L173 110M190 84Q204 85 207 97L211 103Q209 114 199 112L192 108" fill="#ecb580"/>
+<path d="M160 98q5 4 6 10m13-12q6 4 6 13m10-16q6 4 7 12m-22-52 11 3m-3-4 9 3m1-3 8 4m2-4 5 4m-82 19q5-10 9-12m-3 11 8-9" stroke-width="1.2"/>
+</g>
+<g transform="translate(251 80) rotate(-2)">
+<path d="M24-5H153Q162-5 162 0Q162 5 153 5H149V21H141V16H136V25H128V15H120V21H112V5H24Z" fill="#c58934"/>
+<path d="M110 0H151M113 7v11m9-11v5m8-5v14m9-14v6m6-6v9" stroke="#845325" stroke-width="2"/>
+<path d="M29-2H153" stroke="#ffeb9f" stroke-width="3"/>
+<path d="M40-8h11V8H40ZM99-7h5V7h-5Z" fill="#e4ae4d"/>
+<path d="M43-4h5m52 1h3" stroke="#fff2bc" stroke-width="3"/>
+<path d="M31-11H38Q41-9 41 0T38 11H31Z" fill="#dda243"/>
+<path fill="#c0832e" fill-rule="evenodd" d="M-35 1Q-38-22-16-28Q-2-39 13-28Q28-26 31-12L35 0L31 13Q25 28 12 29Q0 39-13 29Q-35 24-35 1M-25 0A23 23 0 1 0 21 0A23 23 0 1 0-25 0"/>
+<circle cx="-2" cy="0" r="28" stroke="#fff0a5" stroke-width="2"/>
+<path fill="#ecc36b" fill-rule="evenodd" stroke-width="1.8" d="M-3-24Q-15-24-15-13Q-26-13-26-1Q-26 12-15 12Q-15 24-3 24Q9 24 9 12Q21 12 21 0Q21-12 9-12Q9-24-3-24M-3-18Q-11-18-10-7Q-20-8-20 0Q-20 8-10 7Q-11 18-3 18Q5 18 4 7Q15 8 15 0Q15-8 4-7Q5-18-3-18"/>
+<path d="M-4-31l4-1M-5 31l5 1M25-10l3 4M26 11l2-4" stroke="#805126"/>
+</g>
+<g fill="#ffdfb1">
+<path d="M151 99Q163 102 180 94Q190 90 197 83L218 76Q237 70 240 82Q241 94 219 99Q209 103 194 108Q176 115 164 112"/>
+<path d="M166 108Q183 109 199 101L218 96Q232 92 237 88Q233 95 220 98L191 108Q173 114 164 109" fill="#cd875a" stroke="none"/>
+<path d="M238 78Q230 74 221 81Q221 87 226 90Q239 86 238 78Z" fill="#ffefcc" stroke-width="1.4"/>
+<path d="M217 79q0 8 5 12m-16-6 3 6m-7-5 3 6m-7-5 3 6m-8-5 3 6m-9-2 4 5m-10-2 4 5m-11-3 4 4m-36-15q9 6 19 6M156 56q17 1 32 6" stroke-width="1.15"/>
+</g>
+<g fill="#fff2d1">
+<path d="M108 37Q120 25 129 40Q142 35 140 49Q153 48 145 61Q156 70 144 76Q152 84 140 91Q146 106 132 103Q128 118 115 110Q102 115 101 102L90 96Z"/>
+<path d="M122 43q8-7 8 2l-9 10 17-2-13 10 16 3-17 4 14 10-17-3 11 14-18-7 11 15-15-7M115 98l1 11m13-10-1 4m10-23 8-2" stroke-width="1.5"/>
+<path d="M496 106Q484 88 474 102Q460 96 462 110Q449 114 458 127Q446 139 459 146Q450 160 463 163Q459 179 477 176Q485 188 495 178L512 159Z"/>
+<path d="M494 112l-14-6 5 9-19-5 15 15-21-3 20 10-20 6 21 2-19 12 20-4-14 14 17-5-6 15 15-12m-23 9-4 5m-4-18-6 4m6-30-7-1" stroke-width="1.5"/>
+</g>
+<g fill="#2a5271">
+<path d="M-3 4Q34 6 69 23L105 36L90 104Q47 103-3 86Z"/>
+<path d="M-2 60Q30 83 67 83L92 62L87 101Q47 99-2 85Z" fill="#203845" stroke="none"/>
+<path d="M59 95Q76 64 76 24Q90 22 113 35L126 39Q130 81 104 114Q82 107 59 95Z"/>
+<path d="M505 108Q540 111 605 93V197Q550 209 510 192L491 183Z" fill="#b64937"/>
+<path d="M501 167Q556 183 605 151V197Q561 205 510 191Z" fill="#81352b" stroke="none"/>
+<path d="M477 182Q487 149 478 99L526 102Q543 147 526 194Q496 196 477 182Z" fill="#b64937"/>
+<g fill="#dda246" stroke-width="1.5">
+<path d="M113 35L121 38Q126 74 100 111L93 108Q117 78 113 35M76 26L82 25Q82 62 64 97L59 94Q76 64 76 26"/>
+<path d="M481 99L489 99Q499 144 488 186L481 184Q490 143 481 99M515 102L523 103Q539 148 523 193L515 193Q531 150 515 102"/>
+<circle cx="96" cy="44" r="7"/><circle cx="92" cy="68" r="7"/><circle cx="84" cy="91" r="7"/>
+<circle cx="504" cy="117" r="7"/><circle cx="508" cy="143" r="7"/><circle cx="505" cy="171" r="7"/>
+</g>
+<path d="M93 43l3-2m-7 25 3-2m-11 26 3-2m417 28 3-2m1 28 3-2m-6 30 3-2" stroke="#fff0b7" stroke-width="2"/>
+<path d="M-2 12Q43 18 64 33M4 20Q31 25 49 35M3 30L27 37M541 121Q552 114 603 107M549 125L602 113M561 128L601 121" stroke="#e2b665" stroke-width="1.2"/>
+<path d="M6 75L41 87m-36-7 39 11M-2 47Q34 73 67 76M30 48Q51 67 71 68M41 47l22 13M534 170Q568 171 601 148M539 179Q564 178 601 160m-57 27 23-6m13-45 21-9M59 41l9 9M534 112l6 14m-3 2 8 7" fill="none" stroke-width="1.35"/>
+<path d="M69 105l31 9M499 197l24 3" stroke-width="1.2"/>
+</g></svg>
+`;
+function closePop(){modal='';if(dialog.open)dialog.close()}
+function popup(kind,tag,title,body,actions,art=''){
+ modal=kind;dialog.dataset.kind=kind;
+ const closeText=esc(P('dClose'));
+ dialog.innerHTML=`<button class="x" data-k="dismiss" title="${closeText}" aria-label="${closeText}">${icon('close')}</button><div class="eyebrow">${tag}</div><h2 id="popTitle">${title}</h2>${art?'<div class="art">'+art+'</div>':''}<div class="copy">${body}</div><div class="commands">${actions}</div>`;
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+ dialog.querySelector('.commands button:not(.ghost)')?.focus({preventScroll:true});
+}
+function transition(){
+ if(s.stage||nSame()<5)return;
+ let g=target(),n=linked().length;
+ popup('handoff',T('dTermTag',{'届次':'零一二三'[s.term]}),T('dTermTitle'),
+  `<p class="big">${n?T('dTermGov',{'数量':n}):T('dTermNoGov')}</p>
+   <div class="compare"><div>${T('dBefore')}<strong>${T('dCount',{'数量':nSame()})}</strong></div>${icon('key')}<div>${T('dAfter')}<strong>${T('dCount',{'数量':nFree()})}</strong></div></div>
+   <p>${T('dTermAp',{'点数':nSame()})}${g>0?T('dTermGuard',{'城市':towns[g]}):''}</p>${s.ap?'<p class="caption">'+T('dTermLeft',{'点数':s.ap})+'</p>':''}`,
+   button('accept',T('dAccept'),'key')+button('dismiss',T('dThink'),'',true,'ghost'),hands)
+}
+function rule(){
+ if(!canCrown())return;
+ popup('rule',T('dRuleTag'),T('dRuleTitle'),`<p class="big">${T('dRuleWords')}</p><p>${T('dRuleEffect')}</p>`,button('seal',T('dSeal'),'crown',true,'warn')+button('dismiss',T('dKeep'),'',true,'ghost'))
+}
+function throne(){
+ if(!canCrown())return;
+ popup('crowned',T('dCrownTag'),T('dCrownTitle'),`<p class="big">${T('dCrownText')}</p>${logRows()}<p>${T('dCrownStory')}</p><blockquote>${T('dCrownAsk')}</blockquote>`,button(playKeys[s.m],T('dAgain'),'reset')+button('reset',T('dChange'),'',true,'ghost')+button('dismiss',T('dBack'),'',true,'ghost'),'<div class="king">'+icon('crown')+'</div>');
+ cue('turn')
+}
+function rising(){
+ if(!canRebel())return;
+ const n=linked().length;
+ popup('rebel',T('dRebelTag'),T('dRebelTitle'),`<p class="big">${T('dRebelGov',{'数量':n})}</p><p>${T('dRebelRules')}</p><p class="caption">${T('dRebelTerm',{'届次':s.term+1})}</p>`,button('take',T('dTake'),'sword',true,'warn')+button('dismiss',T('dStay'),'',true,'ghost'),hands.replaceAll('#2a5271','#TEMP').replaceAll('#b64937','#2a5271').replaceAll('#TEMP','#b64937'))
+}
+function logRows(){
+ return '<div class="rows">'+s.log.map((r,i)=>`<div><span>${T('dLogRowTerm',{'届次':i+1})}</span><span>${T('dCount',{'数量':r.n})}</span><b>${T('dLogRowKept',{'数量':r.p})}</b></div>`).join('')+'</div>'
+}
+function journal(){
+ popup('log',T('dLogTag'),T('dLogTitle'),logRows()+`<p>${linked().length?T('dLogGov',{'城市列表':linked().map(i=>towns[i]).join('、')}):T('dLogNoGov')}</p><p>${nFree()?T('dLogCouncil',{'城市列表':ids.filter(isFree).map(i=>towns[i]).join('、')}):T('dLogNoCouncil')}</p>`,button('dismiss',T('dReturn')))
+}
+function end(win){
+ if(win&&s.m===2&&nFree()===5){lastCity();return}
+ const t=s.term,n=nFree(),r=s.log[s.log.length-1];
+ let title=win?(n===6?T('dSixTitle'):t===1?T('dFirstTitle'):T('dLaterTitle')):s.stage?T('dLossOppTitle'):T('dLossGovTitle');
+ let text=win?T('dWinText',{'数量':n}):s.stage?T('dLossOppText',{'原数量':r.n,'数量':n}):T('dLossGovText',{'数量':nSame()});
+ let ask=win?(t===1?T('dFirstAsk'):T('dLaterAsk')):s.stage?T('dLossOppAsk'):T('dLossGovAsk');
+ popup(win?'win':'loss',`<span>${T('level'+s.m)} · ${win?T('dWinTag'):T('dLossTag')}</span>`,title,`<p class="big">${text}</p>${logRows()}<p>${ask}</p><blockquote>${T('dMainAsk')}</blockquote>`,replayActions(),`<div class="finalcity">${A(3,i=>`<svg viewBox="0 0 140 96" aria-hidden="true">${town([2,0,1][i])}</svg>`)}</div>`);cue(win?'win':'lose')
+}
+function audioBtn(){id('sound').innerHTML=icon(sound?'sound':'mute');id('sound').title=sound?'关闭音效':'打开音效';id('sound').setAttribute('aria-pressed',String(sound))}
+function boot(){
+ id('base').innerHTML=atlas();id('arms').innerHTML=crest();
+ bootLabels();
+ start();welcome(true);
+ document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
+ const k=b.dataset.k;
+ if(dialog.open&&!dialog.contains(b))return;
+ switch(k){
+ case 'pick':select(Number(b.dataset.i));break;
+ case 'undo':undo();break;
+ case 'next':select(best());break;
+ case 'again':if(!s.city||isFree(s.city))select(best());else journal();break;
+ case 'help':welcome(false);break;
+ case 'sound':sound=!sound;audioBtn();cue('city');break;
+ case 'reset':reset();break;
+ case 'dismiss':closePop();break;
+ case 'start':case 'middle':case 'hard':closePop();start(playKeys.indexOf(k));cue('c');break;
+ case 'c':case 'g':play(k);break;
+ case 'handoff':transition();break;
+ case 'accept':closePop();handoff();break;
+ case 'rebel':rising();break;
+ case 'take':closePop();revolt();break;
+ case 'rule':rule();break;case 'seal':throne();break;
+ case 'win':case 'loss':end(k==='win');break;
+ }
+ if(!dialog.open&&e.detail===0&&['pick','g','c'].includes(k))document.querySelector('.city.selected')?.focus({preventScroll:true});
+ });
+ dialog.addEventListener('toggle',e=>{if(e.target.matches('details[open]')){e.target.scrollIntoView({block:'nearest'})}},true);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();if(modal!=='welcome')closePop()});
+ dialog.addEventListener('click',e=>{if(e.target===dialog&&modal!=='welcome'){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
+ document.addEventListener('keydown',e=>{if(dialog.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='z'||e.key==='Z')undo();if(e.key==='?')welcome(false);if(/^[0-6]$/.test(e.key))select(+e.key);
+ });
+}
+boot();
+
+
+</script>
+</body>
+</html>
