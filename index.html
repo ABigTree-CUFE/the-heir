@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#132e40">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; connect-src https://class-games-stats.lauzemking.workers.dev;">
 <title>继承者 · 旧制度与大革命</title>
 <meta name="description" content="交出巴黎，改革还在吗？在六座城市之间分配有限的行动点，派驻总督，或建立地方议会。改编自托克维尔《旧制度与大革命》的单人策略游戏。">
 <style>
@@ -232,6 +232,141 @@ dialog[data-kind=reset] .caption{text-align:center}
 </main>
 </div>
 <dialog id="pop" aria-labelledby="popTitle"></dialog>
+<script>
+// Inline, opt-in, independent of the game save and of the teacher editor.
+(function(settings){
+'use strict';
+try {
+ const {game,version,endpoint,keys,site}=settings;
+ if(location.origin!==site||window.self!==window.top||!window.crypto?.getRandomValues||!window.fetch)return;
+ const key='cufe.lessons.stats.v1.'+game;
+ const uuid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+ let consent=null,current=null,pending=null,ready=false,prompt,control,visitLogged=false;
+ const lifetime=90*86400000;
+ const load=()=>{try{
+   const c=JSON.parse(localStorage.getItem(key));
+   if(c&&c.until>Date.now()&&c.until<=Date.now()+lifetime&&(c.id===false||typeof c.id==='string'&&/^[0-9a-f]{32}$/.test(c.id)))return c;
+ }catch{}return null};
+ const on=()=>!!consent?.id&&consent.until>Date.now();
+ function send(row){
+  if(!on())return;
+  try{
+   const payload=JSON.stringify(row);
+   fetch(endpoint+'/v1/collect',{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload}).catch(()=>{});
+  }catch{}
+ }
+ function entry(mode,level,retry,seed){
+  return {id:uuid(),visitor:consent.id,game,level,mode,retry:+!!retry,seed:game==='city'&&Number.isSafeInteger(seed)&&seed>0?seed:null,version,
+    outcome:'view',seconds:0,actions:{},ending:'',rate:null,operation:null,rev:0};
+ }
+ function tick(){
+  if(!current)return;
+  const t=performance.now();
+  if(current.start!=null)current.ms+=Math.max(0,Math.min(60000,t-current.start));
+  current.start=document.hidden||prompt?.open?null:t;
+ }
+ function snapshot(outcome){
+  if(!current||!on())return;
+  tick();
+  const r=current.row;
+  r.seconds=Math.min(86400,Math.floor(current.ms/1000));
+  if(r.outcome===outcome&&!current.dirty&&r.rev&&outcome==='partial')return;
+  current.dirty=false;r.rev++;r.outcome=outcome;send(r);
+ }
+ function activate(){
+  if(!ready||!on()||!pending||current)return;
+  const {mode,level,retry,seed}=pending;
+  current={row:entry(mode,level,retry,seed),start:null,ms:0,dirty:true};
+  snapshot('playing');
+ }
+ function setup(){
+  if(!ready||!on())return;
+  if(!visitLogged){
+    const r=entry('visit',-1,false,null);r.rev=1;send(r);visitLogged=true;
+  }
+  if(game==='heirs')activate();
+ }
+ function begin(info){
+  snapshot('partial');current=null;
+  pending={level:info.level,mode:info.mode,retry:info.retry,seed:info.seed};
+  if(game==='heirs')activate();
+ }
+ function action(name,n=1){
+  if(!keys.includes(name)||!Number.isInteger(n)||!on())return;
+  activate();if(!current)return;
+  const a=current.row.actions;
+  const v=Math.min(9999,(a[name]||0)+n);
+  if(v>0)a[name]=v;else delete a[name];
+  tick();current.dirty=true;
+ }
+ function finish(result){
+  activate();
+  if(current&&on()){
+   const r=current.row;
+   r.ending=result.ending||'';
+   if(game==='city'){
+    r.rate=Number.isFinite(result.rate)?result.rate:null;
+    r.operation=Number.isFinite(result.operation)?result.operation:null;
+   }
+   snapshot(result.outcome);
+  }
+  pending=null;current=null;
+ }
+ window.LessonStats=Object.freeze({begin,action,finish});
+ function change(choice){
+  if(!choice?.id||choice?.id!==consent?.id){
+   if(current)pending=null;
+   current=null;visitLogged=false;
+  }
+  consent=choice;
+  control.title=on()?'课堂统计已开启，点击可关闭':'课堂统计已关闭，点击可开启';
+  control.setAttribute('aria-label',control.title);
+  setup();
+ }
+ function answer(yes){
+  const c={id:yes?(on()?consent.id:uuid()):false,until:Date.now()+lifetime};
+  try{localStorage.setItem(key,JSON.stringify(c))}catch{
+   if(!yes)try{localStorage.removeItem(key)}catch{}
+  }
+  prompt.close();change(c);tick();
+ }
+ function show(){
+  if(prompt.open)return;
+  prompt.querySelector('small').textContent=on()?'当前已参加 · 可随时停止':consent?'当前未参加':'自愿选择 · 不影响成绩';
+  prompt.querySelector('[data-off]').textContent=on()?'停止统计':'不参加';
+  prompt.querySelector('[data-on]').textContent=on()?'继续参加':'同意参加';
+  prompt.showModal();tick();
+ }
+ function mount(){
+  const host=document.createElement('div');
+  const shadow=host.attachShadow({mode:'open'});
+  shadow.innerHTML='<style>:host{all:initial}dialog{box-sizing:border-box;margin:auto;width:min(400px,92vw);max-height:88dvh;overflow:auto;padding:23px 24px;border:1px solid #46706a;border-radius:15px;background:#fffdf5;color:#19383a;box-shadow:0 12px 70px #0e222352;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;text-align:left}dialog::backdrop{background:#071e29aa}small{color:#28685b;font-size:13px;font-weight:600}h2{font-size:21px;line-height:1.4;margin:5px 0 10px}p{margin:9px 0}.fine{font-size:13px;color:#4f6261}div{display:flex;gap:10px;margin-top:18px}button{color:#17483f;flex:1;border:1px solid #69968a;background:#e6f2ed;padding:9px 4px;border-radius:8px;cursor:pointer;font:600 15px system-ui}button:focus-visible{outline:3px solid #ba8131;outline-offset:2px}</style>'+
+   '<dialog aria-labelledby="title"><small></small><h2 id="title">愿意帮老师改进游戏吗？</h2><p>同意后，老师可以统计访问、关卡、操作次数、时长和结局。用随机编号区分浏览器，不填姓名和学号。</p><p class="fine">数据由 Cloudflare 处理，老师可查看、导出近 90 天的记录。统计库不保存 IP 地址。可随时点“统计”停止后续记录。</p><p class="fine">不参加也能完整游玩，存档不受影响。</p><div><button data-off>不参加</button><button data-on>同意参加</button></div></dialog>';
+  prompt=shadow.querySelector('dialog');
+  if(typeof prompt.showModal!=='function')return;
+  document.body.appendChild(host);
+  prompt.querySelector('[data-on]').onclick=()=>answer(true);
+  prompt.querySelector('[data-off]').onclick=()=>answer(false);
+  prompt.addEventListener('cancel',e=>{e.preventDefault();prompt.close();if(!consent)answer(false);tick()});
+  ['click','pointerdown','keydown','keyup'].forEach(type=>shadow.addEventListener(type,e=>e.stopPropagation()));
+  control=document.createElement('button');control.type='button';control.textContent='统计';
+  control.style.cssText='font:500 13px/1.4 system-ui;color:#deeee9;padding:4px 6px;background:#173843;border:1px solid #6b9194;white-space:nowrap;border-radius:6px;cursor:pointer;flex:none;min-width:36px;box-shadow:none;';
+  control.onclick=e=>{e.stopPropagation();show()};
+  const parent=document.querySelector(game==='city'?'.foot':'header nav');
+  if(!parent)return;
+  parent.appendChild(control);
+  ready=true;change(load());if(!consent)show();
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)change(load())});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)snapshot('partial');else if(current)snapshot('playing')});
+  window.addEventListener('pagehide',()=>{snapshot('partial');if(current)current.start=null});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&current)snapshot('playing')});
+  setInterval(()=>{if(!document.hidden&&current&&on()&&!prompt.open)snapshot('playing')},45000);
+ }
+ document.addEventListener('DOMContentLoaded',()=>{try{mount()}catch{try{prompt?.close()}catch{}}},{once:true});
+}catch{}
+})({"game":"heirs","version":"574bc7f.1","keys":["governor","council","handoff","revolt","undo","final_governor","final_council"],"site":"https://abigtree-cufe.github.io","endpoint":"https://class-games-stats.lauzemking.workers.dev"});
+
+</script>
 <script>
 'use strict';
 const words={"brand":"继承者","subtitle":"旧制度与大革命","level0":"入门","level1":"进阶","level2":"极难","actGov":"派驻总督","actCouncil":"建立议会","town0":"巴黎","town1":"鲁昂","town2":"雷恩","town3":"波尔多","town4":"里昂","town5":"马赛","town6":"斯特拉斯堡","ocean":"大西洋","med":"地中海","navUndo":"撤回","navHelp":"玩法","navRestart":"重开或切换难度","restoreOff":"恢复免税","restoreOn":"恢复同税","dGuide":"开局指南","dWelcome":"交出{首都}，改革还在吗？","dPledge":"你推翻了国王。","dTask":"现在，让贵族和平民**按同一税率纳税**。","dFirstStep":"开局 **8 点**。点一座城，选一种办法实行同税。","dGovCost":"只花 1 点","dGovResult":"交接后，贵族免税","dCouncilCost":"花费见地图","dCouncilResult":"交接后，继续同税","dFirstRule":"执政时，**5 城同税**即可交出{首都}，转入在野。","dSecondRule":"交接后，可设议会或再攻{首都}。**在野时 5 城同税即胜。**","dChoose":"选择难度，开始游戏","dHelpName":"{难度}局","dDetails":"更多规则","dDetailCost":"**地图上的数字**是设议会的费用。沿虚线相邻的城市，每多一个议会，本城就少花 1 点，最低 1 点。驻军另加 1 点。","dDetailPower":"**交出{首都}**后，保王派接管所有总督。交接前每有一城同税，你就有 1 点在野行动。{首都}不算在六城内。","dDetailRebel":"**再攻{首都}**花 3 点。夺权后，总督重新执行同税法，你获得 3 点执政行动。最多执政三届，每次换届都清空旧点数。达到五城胜利条件后，若点数够，仍可继续设议会。","dDetailNotes":"右上角可撤回、重开或切换难度。本局取材于法国革命史，地图与制度均有简化。","dResetTag":"当前 · {难度}局","dResetTitle":"选择难度重新开始","dResetWarn":"选择后将清空当前棋局。","dResetNote":"三档的规则相同，建立议会的费用不同。","dTermTag":"第{届次}届 · 任期届满","dTermTitle":"把钥匙交给保王派","dTermGov":"你任命的 **{数量} 位总督**，今后听命于保王派。","dTermNoGov":"没有总督可以替他们废除同税。","dBefore":"交接前","dAfter":"交接后","dCount":"{数量} 城同税","dTermAp":"每座同税城给 1 点。你将获得 **{点数} 点**在野行动。","dTermGuard":"保王派会在**{城市}**驻军，当地议会费用加 1 点。","dTermLeft":"本届剩余的 {点数} 点行动不会带到下一届。","dRebelTag":"{首都}起义","dRebelTitle":"再夺一次政权？","dRebelGov":"你曾任命的 **{数量} 位总督**又会听你的。","dRebelRules":"起义花费 3 点。执政后获得 **3 点新行动**，在野剩余点数作废。下次交接，总督还会换边。","dRebelTerm":"这会是你的第 {届次} 届任期，最多三届。","dRuleTag":"六城同税 · 特别提案","dRuleTitle":"取消下一次交接？","dRuleWords":"“既然总督只听{首都}，您何必交出{首都}？”","dRuleEffect":"接受终身执政，**六城继续同税**，本局立即结束。没人能再通过换届废止你的法令。","dLogTag":"交接记录","dLogTitle":"哪些城改了法令？","dLogRowTerm":"第 {届次} 届","dLogRowKept":"交接时留 {数量} 城","dLogGov":"跟着{首都}换边的总督城有**{城市列表}**。","dLogNoGov":"已经没有受{首都}指挥的总督。","dLogCouncil":"地方议会保住了 **{城市列表}** 的同税法。","dLogNoCouncil":"还没有城市设立议会。","dWinTag":"同税法延续","dFirstTitle":"共和国的遗产","dWinText":"你在{首都}失去了权力。**{数量} 座城**依然让贵族交税。","dFirstAsk":"如果每座城市都由你派官，今天会是什么局面？","dMainAsk":"我们能够摆脱塑造我们的世界吗？","dLaterTitle":"终于不用再起义了","dLaterAsk":"几次夺回{首都}之后，究竟是什么让你终于可以离开{首都}？","dSixTitle":"六城的自由","dLastTag":"最佳结局","dLastTitle":"最后一座城","dLastText":"五座城保住了同税法。**只有{城市}的贵族仍然免税。**","dLastPrice":"建立议会需要","dLastLeft":"你还剩下","dLastPoint":"{点数} 点","dLastReason":"无论怎么走，三届之内最多只能保住五座城。","dLastAsk":"为了最后一座城，你愿意取消任期限制吗？","dCrownTag":"另一种结局 · 终身执政","dCrownTitle":"国王的继承者","dCrownText":"六座城的贵族都在交税。\n**共和国最后一位执政者，是你。**","dCrownStory":"你夺回{首都}，又取消了交接。国王留给你的总督，终于只听一个人的命令。","dCrownAsk":"你推翻的那个人，留下了什么？","dLossTag":"改革受挫","dLossGovTitle":"未兑现的承诺","dLossGovText":"只有 **{数量} 座城**实行同税，改革未能通过本届考验。","dLossGovAsk":"如果暂时借用国王的权力，结果会怎样？","dLossOppTitle":"旧制度的继承者","dLossOppText":"你在位时有 {原数量} 城同税。行动耗尽时，只有 **{数量} 城**保住了它。","dLossOppAsk":"再来一次，你还会把征税权交给总督吗？","dContinue":"继续游戏","dClose":"返回地图","dAccept":"交出钥匙","dThink":"再想想","dTake":"夺回{首都}","dStay":"留在民间","dSeal":"接受终身执政","dKeep":"保留任期","dBack":"回到抉择","dReturn":"回到地图","dAgain":"再来一局","dChange":"换难度","dView":"看地图","pTitleGovt":"让贵族也交税","pGoalGovt":"让 **5 座城** 同税，就能交接。","pTitleOppo":"守住同税法","pGoalOppo":"在野时有 **5 城同税** 就赢。","pLeader":"国王已倒 · 你执政","pLeaderBack":"重返{首都} · 你执政","pLeaderOppo":"保王派执政 · 你在野","pGovDesc":"立即同税，随政府换边","pGovDone":"已派总督","pGovDoneDesc":"下一届，他听新政府的","pCouncilDesc":"永久同税，邻城省 1 点","pCouncilReplace":"改设议会","pCouncilDiscount":"永久同税，已减 {点数} 点","pCouncilGuard":"有驻军，费用已加 1 点","pRise":"再攻{首都}","pRiseDesc":"总督转向，重获 3 点行动","pRiseEmpty":"起义已用尽","pRiseEmptyDesc":"这是最后一届","pHandoffWait":"还差 {数量} 城交接","pHandoff":"交接政权","pRule":"终身执政","pJournal":"查看交接记录","pNext":"选择下一城","pShowCity":"查看{城市}","pUndo":"撤回一步","pLoss":"接受结局","pWin":"查看结局","pCapitalTitle":"谁掌握{首都}，谁指挥总督","pCapitalDesc":"首都不参加六城计数。","pLocalTitle":"同税已写入地方法令","pLocalDesc":"这座城的议会可以自己作决定。","pTerm":"第{届数}届","pTrackGovt":"执政","pTrackHandoff":"交接","pTrackOppo":"在野","pAp":"行动点","pTaxCount":"同税城市","pMapPlayer":"你","pMapParty":"王党","pMapExempt":"贵族免税","pMapGovernor":"总督同税","pMapReversed":"总督免税","pMapCouncil":"议会同税","pMapPrice":"议会花费","pMapFeeLabel":"议会费用 {点数} 点","pChipCapital":"你在执政","pChipParty":"保王派执政","pChipCouncil":"议会 · 同税","pChipGovt":"总督 · 同税","pChipOppo":"总督 · 免税","pIntro":"点选城市。金色数字是设议会的费用，虚线连接邻城。","pParisGovt":"{首都}是首都，不计入六城。总督跟随{首都}换边。","pParisOppo":"{首都}现在由保王派控制，所有总督都听命于他们。","pSelectCouncil":"{城市}的议会已立法。换届后，这里依然同税。","pSelectGuard":"保王派驻军{城市}，本届在这里设议会多花 1 点。","pSelectGovt":"总督听命于{首都}。改由议会决定，换届后仍然同税。","pSelectOppo":"这是你派的总督。他现在听命于保王派。","pSelectAdj":"沿虚线相邻的城市是{邻城}。","pSelectDiscount":"邻城已有议会，{城市}的议会费用已减 {点数} 点。","pSentGov":"{城市}的总督开始征税。换届后，他会听谁的？","pActCouncil":"{城市}议会通过同税。","pActReplace":"{城市}改由议会立法。","pActAdjacent":"{邻城}设议会更便宜了。","pActLasting":"换届也不会废止。","pReady":"承诺已兑现。可以交接了，也可以继续用完行动点。","pHandoffLoss":"{数量} 位总督恢复了贵族免税。","pHandoffNone":"没有总督可以撤销你的改革。","pHandoffGuard":"{城市}驻军，议会费用 +1。","pReclaimed":"{首都}易手。{数量} 位总督再次推行同税，你又有 3 点行动。","pShortGovt":"还差 {数量} 城，行动点不够了。撤回一步再试。","pShortOppo":"剩余行动点不足。你可以撤回，试试别的走法。","pOneLeft":"五城同税，已经获胜。还可以争取最后一座城！","pWon":"你已交出{首都}，仍有 {数量} 城实行同税。","pHintStart":"**每座同税城** 给你 1 点在野行动。","pHintTurn":"交接后，**{数量} 城** 会跟着{首都}换边。","pHintLastGov":"只够派总督了。也可撤回，换种走法。","pHintRises":"还可起义 **{数量}** 次，剩余点数不保留。","pHintLastTerm":"最后一次机会，争取地方议会支持。","pHintFailGovt":"剩余行动不足以兑现承诺。","pHintFailOppo":"行动点已不足，无法再扩大同税。","pHintOneLeft":"还可设议会，争取**第六城**。","pHintWon":"你交出了{首都}，留下了同税法。","pFlashCouncil":"议会通过","pFlashReduced":"议会 −1","pFlashGov":"总督到任"};
@@ -490,6 +625,47 @@ function note(freq,t=0,len=.14,shape='sine',level=.065){
 }
 function cue(k){const seq={city:[415],g:[147,220],c:[392,493.88,587],turn:[330,277,220,165],rebel:[147,196,220,294],win:[294,370,440,587,740,880],lose:[311,233,196],undo:[262,196]};
  (seq[k]||[350]).forEach((f,i)=>note(f,i*(k==='turn'?.145:.082),k==='city'?.09:.34,k==='g'||k==='rebel'?'triangle':'sine',k==='city'?.04:.079))}
+/* lesson-stats:heirs:v1 */
+const lessonHeirs = (() => {
+  let active = false, lastMode = null;
+  const decisions = [];
+  function emit(method, ...args) {
+    try { window.LessonStats?.[method]?.(...args); } catch {}
+  }
+  return {
+    begin() {
+      const mode = ['easy', 'normal', 'hard'][s.m];
+      decisions.length = 0;
+      active = true;
+      emit('begin', {level: 0, mode, retry: mode === lastMode});
+      lastMode = mode;
+    },
+    record(key) {
+      if (!active) return;
+      decisions.push(key);
+      emit('action', key);
+    },
+    undo() {
+      if (!active || !decisions.length) return;
+      emit('action', decisions.pop(), -1);
+      emit('action', 'undo');
+    },
+    finish(win, crowned = false) {
+      // The player can reopen the same ending after returning to the map.
+      if (!active) return;
+      active = false;
+      const councils = nFree(), governors = linked().length;
+      if (councils) emit('action', 'final_council', councils);
+      if (governors) emit('action', 'final_governor', governors);
+      const ending = crowned ? '国王的继承者'
+        : !win ? (s.stage ? '旧制度的继承者' : '未兑现的承诺')
+        : s.m === 2 && councils === 5 ? '最后一座城'
+        : councils === 6 ? '六城的自由'
+        : s.term === 1 ? '共和国的遗产' : '终于不用再起义了';
+      emit('finish', {outcome: win ? 'pass' : 'fail', ending});
+    }
+  };
+})();
 function start(mode=0){
  s={m:mode,stage:0,term:1,ap:8,limit:8,city:1,law:[0,0,0,0,0,0,0],guard:-1,log:[],notice:T('pIntro')};
  steps=[];render(); 
@@ -506,7 +682,7 @@ function canDo(i,k){if(i===0||isFree(i))return false;return k==='g'?(!s.stage&&!
 const available=()=>ids.some(i=>canDo(i,'c')||canDo(i,'g'));
 const stuck=()=>s.stage?!canWin()&&!canRebel()&&!available():nSame()<5&&(s.ap<5-nSame()||!available());
 function record(){steps.push(JSON.stringify(s))}
-function undo(){if(steps.length){s=JSON.parse(steps.pop());render();cue('undo')}}
+function undo(){if(steps.length){s=JSON.parse(steps.pop());lessonHeirs.undo();render();cue('undo')}}
 function best(ex=0){
  let list=ids.filter(i=>!isFree(i)&&i!==ex).sort((a,b)=>(s.stage?0:Number(isGov(a))-Number(isGov(b)))||price(a)-price(b)||a-b);
  return (list.find(i=>canDo(i,'c')||canDo(i,'g'))||list[0]||ex||1)
@@ -528,7 +704,7 @@ function select(i){
 }
 function play(k){
  const i=s.city;if(!canDo(i,k))return;
- record();
+ record();lessonHeirs.record(k==='c'?'council':'governor');
  const c=k==='c',was=isGov(i),cost=c?price(i):1;
  const prev=ids.map(j=>price(j));s.ap-=cost;s.law[i]=c?2:1;
  const nb=near(i).filter(j=>!isFree(j)&&price(j)<prev[j-1]);
@@ -542,7 +718,7 @@ function play(k){
 }
 function handoff(){
  if(s.stage||nSame()<5)return;
- record();const n=nSame(),g=target(),lost=linked();
+ record();lessonHeirs.record('handoff');const n=nSame(),g=target(),lost=linked();
  s.log.push({n,lost:lost.slice(),p:nFree(),guard:g});
  s.stage=1;s.guard=g;s.limit=s.ap=n;s.city=g>0?g:best();
  s.notice=lost.length?T('pHandoffLoss',{'数量':lost.length}):T('pHandoffNone');
@@ -551,7 +727,7 @@ function handoff(){
 }
 function revolt(){
  if(!canRebel())return;
- record();const gain=linked();s.term++;s.stage=0;s.guard=-1;s.limit=s.ap=3;
+ record();lessonHeirs.record('revolt');const gain=linked();s.term++;s.stage=0;s.guard=-1;s.limit=s.ap=3;
  s.city=best();s.notice=T('pReclaimed',{'数量':gain.length});
  render(gain);commands(gain,false);cue('rebel');
 }
@@ -765,7 +941,7 @@ function rule(){
  popup('rule',T('dRuleTag'),T('dRuleTitle'),`<p class="big">${T('dRuleWords')}</p><p>${T('dRuleEffect')}</p>`,button('seal',T('dSeal'),'crown',true,'warn')+button('dismiss',T('dKeep'),'',true,'ghost'))
 }
 function throne(){
- if(!canCrown())return;
+ if(!canCrown())return;lessonHeirs.finish(false,true);
  popup('crowned',T('dCrownTag'),T('dCrownTitle'),`<p class="big">${T('dCrownText')}</p>${logRows()}<p>${T('dCrownStory')}</p><blockquote>${T('dCrownAsk')}</blockquote>`,button(playKeys[s.m],T('dAgain'),'reset')+button('reset',T('dChange'),'',true,'ghost')+button('dismiss',T('dBack'),'',true,'ghost'),'<div class="king">'+icon('crown')+'</div>');
  cue('turn')
 }
@@ -780,7 +956,7 @@ function logRows(){
 function journal(){
  popup('log',T('dLogTag'),T('dLogTitle'),logRows()+`<p>${linked().length?T('dLogGov',{'城市列表':linked().map(i=>towns[i]).join('、')}):T('dLogNoGov')}</p><p>${nFree()?T('dLogCouncil',{'城市列表':ids.filter(isFree).map(i=>towns[i]).join('、')}):T('dLogNoCouncil')}</p>`,button('dismiss',T('dReturn')))
 }
-function end(win){
+function end(win){lessonHeirs.finish(win);
  if(win&&s.m===2&&nFree()===5){lastCity();return}
  const t=s.term,n=nFree(),r=s.log[s.log.length-1];
  let title=win?(n===6?T('dSixTitle'):t===1?T('dFirstTitle'):T('dLaterTitle')):s.stage?T('dLossOppTitle'):T('dLossGovTitle');
@@ -806,7 +982,7 @@ function boot(){
  case 'sound':sound=!sound;audioBtn();cue('city');break;
  case 'reset':reset();break;
  case 'dismiss':closePop();break;
- case 'start':case 'middle':case 'hard':closePop();start(playKeys.indexOf(k));cue('c');break;
+ case 'start':case 'middle':case 'hard':closePop();start(playKeys.indexOf(k));lessonHeirs.begin();cue('c');break;
  case 'c':case 'g':play(k);break;
  case 'handoff':transition();break;
  case 'accept':closePop();handoff();break;
